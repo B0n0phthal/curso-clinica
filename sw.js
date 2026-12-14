@@ -2,9 +2,9 @@
    Estratégia: o app abre sempre do que está guardado no aparelho (cache primeiro),
    sem esperar a rede. Versões novas chegam quando este arquivo muda: o navegador
    baixa tudo em segundo plano e o app avisa "Versão nova pronta". */
-const VERSION = 'v4-2026-12-14';
+const VERSION = 'v5-2026-12-14';
 const CACHE = 'curso-clinica-' + VERSION;
-const CORE = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
+const CORE = ['./index.html', './manifest.webmanifest', './icon-chama-180.png', './icon-chama-512.png'];
 const MARK = 'curso-clinica-app';
 
 // Só aceita resposta "de verdade": nada de página de login do Wi-Fi do avião ou redirecionamento.
