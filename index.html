@@ -376,6 +376,34 @@ nav.tabs .wrap{grid-template-columns:repeat(3,1fr)}
 #simslot [data-simbox]{display:block}
 header.top h1{font-size:20px}
 h2[tabindex="-1"]:focus{outline:none}
+
+/* ===== iPad horizontal e telas largas ===== */
+@media (min-width:1000px) and (orientation:landscape){
+  body{padding-bottom:env(safe-area-inset-bottom,0px);padding-left:calc(96px + env(safe-area-inset-left,0px))}
+  .wrap{max-width:1120px;padding:0 28px}
+  header.top{left:0}
+  nav.tabs{top:0;bottom:0;right:auto;width:calc(96px + env(safe-area-inset-left,0px));padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border-top:0;border-right:1px solid var(--line);display:flex;align-items:center}
+  nav.tabs .wrap{grid-template-columns:1fr!important;gap:14px;padding:0 6px;width:100%}
+  nav.tabs button{min-height:72px;border-radius:14px}
+  nav.tabs button[aria-current="page"]{background:var(--water-soft)}
+  #v-hoje:not([hidden]),#progBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;align-items:start}
+  #v-hoje > h2,#v-hoje > details.card,#v-hoje > .foot,#progBody > h2,#progBody > .lead,#progBody > .row,#progBody > .foot,#progBody > details{grid-column:1/-1}
+  #v-hoje > .today,#v-hoje > .panel,#progBody > .panel{margin:0}
+  #v-hoje > .today.main{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch}
+  #v-curso:has(> .wcard):not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-content:start}
+  #v-curso:has(> .wcard) > h2,#v-curso:has(> .wcard) > .lead{grid-column:1/-1}
+  .cardbody > figure.ill{float:left;width:min(46%,480px);margin:6px 24px 10px 0}
+  .cardbody::after{content:"";display:block;clear:both}
+  .cardbody > h4:first-of-type{margin-top:6px}
+  .fields3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pareto ul{columns:2;column-gap:32px}
+  .pareto li{break-inside:avoid}
+  .qcard.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 32px;padding:24px 28px}
+  .qcard.split .qL{position:sticky;top:84px;align-self:start}
+  .qcard.split .qR{min-width:0;padding-top:30px}
+  .qcard.split .qtext{font-size:24px}
+  #trainBody > .row{max-width:340px}
+}
 </style>
 </head>
 <body>
@@ -3303,6 +3331,12 @@ function badgeHtml(si){
   else if (si.wasFix) b = '<span class="retry errb">Caderno de erros: revisita ' + si.stage + ' de 3' + (si.q.gen ? ' · mesmos números' : '') + '</span>';
   return b;
 }
+function splitQ(){
+  const qc = document.querySelector('#trainBody .qcard'); if (!qc) return;
+  const L = document.createElement('div'), R = document.createElement('div'); L.className = 'qL'; R.className = 'qR';
+  Array.from(qc.children).forEach(c => (c.matches('.qmeta,.qtext,.data') ? L : R).appendChild(c));
+  qc.append(L, R); qc.classList.add('split');
+}
 function renderQ(){
   const si = S.list[S.i], q = si.q, x = si.inst, helps = hasHelp(si), G = GUIDE[q.id];
   const meta = '<div class="qmeta">' + dots(q.level) + '<span>' + q.level + '. ' + LEVELS[q.level] + '</span><span>' + escA(WBY[q.wk].short) + ' · ' + escA(TAGS[q.tags[0]] || '') + '</span>' + badgeHtml(si) + '</div>';
@@ -3322,6 +3356,7 @@ function renderQ(){
   }
   $('#trainBody').innerHTML = '<p class="sessinfo">' + sessLabel() + ' · pergunta ' + (S.i + 1) + ' de ' + S.list.length + '</p>' + barHtml() + '<div class="qcard">' + meta + body + '<div id="fb" aria-live="polite"></div></div>' +
     '<div class="row"><button class="btn ghost small" data-act="quit">Encerrar sessão</button></div>';
+  splitQ();
   window.scrollTo(0, 0);
   const inp = $('#ans'); if (inp){ inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); onCheck(); } }); }
 }
