@@ -677,6 +677,32 @@ header.top .wrap{align-items:center}
       <div class="chips" id="f6sc" role="group" aria-label="Cenário"></div>
       <div class="chart" id="f6chart"></div><dl class="kv" id="f6kv"></dl><div class="insight" id="f6ins"></div></div>
 </div>
+<div data-simbox="w7" hidden>
+    <h2>Painel da sua clínica</h2>
+    <p class="lead">Valores de exemplo: troque pelos números de um mês da sua clínica. Eles ficam salvos só para você e entram no backup.</p>
+    <div class="panel"><h3>Agenda</h3><div class="fields3">
+      <div class="field"><label for="k7Hd">Horários disponíveis no mês</label><input id="k7Hd" inputmode="numeric"></div>
+      <div class="field"><label for="k7A">Pacientes agendados</label><input id="k7A" inputmode="numeric"></div>
+      <div class="field"><label for="k7F">Faltas</label><input id="k7F" inputmode="numeric"></div>
+      <div class="field"><label for="k7Rt">Retornos sem cobrança</label><input id="k7Rt" inputmode="numeric"></div>
+      <div class="field"><label for="k7h">Horas de agenda no mês</label><input id="k7h" inputmode="decimal"></div>
+    </div></div>
+    <div class="panel"><h3>Receita e cirurgias</h3><div class="fields3">
+      <div class="field"><label for="k7R">Receita do mês (R$)</label><input id="k7R" inputmode="decimal"></div>
+      <div class="field"><label for="k7I">Indicações de cirurgia</label><input id="k7I" inputmode="numeric"></div>
+      <div class="field"><label for="k7C">Cirurgias feitas com você</label><input id="k7C" inputmode="numeric"></div>
+      <div class="field"><label for="k7Vc">Receita média por cirurgia (R$)</label><input id="k7Vc" inputmode="decimal"></div>
+    </div></div>
+    <div class="panel"><h3>Suas metas</h3><div class="fields3">
+      <div class="field"><label for="k7mO">Ocupação mínima (%)</label><input id="k7mO" inputmode="decimal"></div>
+      <div class="field"><label for="k7mF">Faltas máximas (%)</label><input id="k7mF" inputmode="decimal"></div>
+      <div class="field"><label for="k7mC">Conversão mínima (%)</label><input id="k7mC" inputmode="decimal"></div>
+    </div><p class="src">As metas são suas: comece pelo histórico da clínica. Amarelo: até 10 pontos abaixo da meta (5 pontos acima, nas faltas).</p></div>
+    <div class="panel" aria-live="polite"><h3>Semáforo do mês</h3>
+      <div class="chart" id="k7kpi"></div>
+      <h3 style="margin-top:16px">Onde está o dinheiro escondido</h3>
+      <div class="chart" id="k7chart"></div><dl class="kv" id="k7kv"></dl><div class="insight" id="k7ins"></div></div>
+</div>
   </div>
 </main>
 <nav class="tabs" aria-label="Seções"><div class="wrap">
@@ -2575,8 +2601,219 @@ MODS.w6 = (function(H){
   return { BANK, GUIDE, ILL, LEARN, TAGS };
 })(H);
 
+/* ===================== SEMANA 7: indicadores da clínica ===================== */
+MODS.w7 = (function(H){
+  const { rnd, pick, f, f2, brl } = H;
+  const pc = v => f(v, 1) + '%';
+  const D1 = 'A árvore da receita', D2 = 'Ticket médio', D3 = 'Taxa de ocupação', D4 = 'Faltas custam caro',
+        D5 = 'Conversão cirúrgica', D6 = 'Receita por hora de agenda', D7 = 'Retornos sem cobrança', D8 = 'Tendência, não foto',
+        D9 = 'Meta e semáforo', D10 = 'Poucos indicadores, como sinais vitais', D11 = 'Onde está o dinheiro escondido', D12 = 'Indicador que engana';
+  const BANK = [
+    { id:'t-ticket-def', level:1, tags:['receita'], type:'mc', q:'O que é o ticket médio?',
+      opts:['Receita do período ÷ número de atendimentos', 'O preço da consulta particular na tabela', 'O valor que o convênio paga por consulta', 'A receita do mês ÷ número de dias úteis'],
+      why:'É quanto entra, em média, por atendimento. Mistura particular, convênio e exames.' },
+    { id:'t-ocup-def', level:1, tags:['agenda'], type:'mc', q:'Como se calcula a taxa de ocupação da agenda?',
+      opts:['Horários usados ÷ horários disponíveis', 'Pacientes atendidos ÷ pacientes agendados', 'Horas trabalhadas ÷ horas do mês inteiro', 'Consultas novas ÷ total de consultas'],
+      why:'Mede quanto da capacidade virou atendimento. Horário vazio é custo fixo sem receita.' },
+    { id:'t-falta-def', level:1, tags:['agenda'], type:'mc', q:'Como se calcula a taxa de faltas (no-show)?',
+      opts:['Faltas ÷ pacientes agendados', 'Faltas ÷ horários disponíveis na agenda', 'Cancelamentos ÷ pacientes atendidos', 'Faltas ÷ dias de atendimento do mês'],
+      why:'A base são os agendados: de cada 100 marcados, quantos não vieram.' },
+    { id:'t-conv-def', level:1, tags:['funil'], type:'mc', q:'O que é a taxa de conversão cirúrgica?',
+      opts:['Cirurgias feitas ÷ cirurgias indicadas', 'Cirurgias ÷ total de consultas do mês', 'Pacientes novos ÷ pacientes de retorno', 'Indicações ÷ total de exames realizados'],
+      why:'De cada 100 pacientes com indicação, quantos operaram com você.' },
+    { id:'t-arvore', level:2, tags:['receita'], type:'mc', q:'A receita do mês caiu. Qual decomposição ajuda mais a achar a causa?',
+      opts:['Atendimentos × ticket médio', 'Custos fixos + custos variáveis', 'Saldo inicial + entradas − saídas', 'Lucro ÷ receita do mês'],
+      why:'Caiu o número de atendimentos ou o valor médio de cada um? Cada resposta leva a uma ação diferente.' },
+    { id:'t-tendencia', level:2, tags:['painel'], type:'mc', q:'A ocupação caiu de 82% para 74% em um mês. O que fazer primeiro?',
+      opts:['Olhar a tendência de 3 meses antes de reagir', 'Reduzir a equipe da recepção no mesmo mês', 'Baixar o preço da consulta particular', 'Ignorar: um mês isolado nunca significa nada'],
+      why:'Como a pressão arterial: uma medida isolada não fecha diagnóstico, mas também não se ignora. Confirme a tendência.' },
+    { id:'t-faltas-custo', level:2, tags:['agenda'], type:'mc', q:'Por que as faltas custam caro?',
+      opts:['O horário vazio tem custo fixo e não gera receita', 'O paciente que falta paga uma multa à clínica', 'A falta aumenta o custo variável do mês', 'O convênio desconta as faltas do repasse'],
+      why:'Aluguel, salários e equipamento custam o mesmo com o horário cheio ou vazio.' },
+    { id:'t-poucos', level:2, tags:['painel'], type:'mc', q:'Quantos indicadores acompanhar no painel do mês?',
+      opts:['Poucos, de 5 a 7, ligados a decisões', 'Todos os que o sistema consegue gerar', 'Só um: o faturamento do mês', 'Mais de 20, para não perder nada'],
+      why:'Como sinais vitais: poucos números bem escolhidos dizem muito. Indicador que não muda decisão é ruído.' },
+    { id:'t-semaforo', level:2, tags:['painel'], type:'mc', q:'Para que serve uma meta com semáforo (verde, amarelo, vermelho)?',
+      opts:['Mostrar na hora o que precisa de ação', 'Punir a equipe quando um número cai', 'Substituir a análise da tendência', 'Deixar o relatório mensal mais bonito'],
+      why:'É a luz do painel do carro: só acende quando você precisa olhar.' },
+    { id:'t-retorno', level:2, tags:['agenda'], type:'mc', q:'Retornos sem cobrança dentro do prazo combinado…',
+      opts:['Ocupam a agenda e baixam o ticket por atendimento', 'Aumentam a receita do mês, porque enchem a agenda', 'Não afetam nenhum indicador, porque são gratuitos', 'Reduzem a ocupação, porque não geram receita'],
+      why:'O horário fica ocupado, mas não entra receita. Por isso vale medir o ticket por atendimento e por pagante.' },
+    { id:'t-engano', level:4, tags:['painel'], type:'mc', q:'A ocupação subiu de 75% para 90%, mas a receita ficou igual. O que provavelmente aconteceu?',
+      opts:['Os horários a mais foram retornos sem cobrança', 'O ticket médio subiu na mesma proporção', 'A taxa de faltas aumentou bastante', 'O preço da consulta particular subiu'],
+      why:'Ocupação sozinha engana. Olhe junto com o ticket e a receita: um indicador confere o outro.' },
+    { id:'t-alavanca', level:4, tags:['receita'], type:'mc', q:'Ocupação de 70% e preço já acima da média da região. Onde focar primeiro?',
+      opts:['Encher a agenda: faltas, encaixes e captação', 'Subir de novo o preço da consulta particular', 'Cortar horários de atendimento da semana', 'Abrir um segundo consultório na cidade'],
+      why:'A agenda vazia é a maior folga. Com o preço já alto, subir mais tende a esvaziar a agenda.' },
+    { id:'t-conv-baixa', level:4, tags:['funil'], type:'mc', q:'A conversão de catarata caiu de 60% para 40%, com o mesmo número de indicações. Primeiro passo?',
+      opts:['Entender por que os pacientes não estão operando', 'Indicar cirurgia para mais pacientes no mês', 'Baixar o preço da cirurgia na hora', 'Trocar a lente intraocular padrão'],
+      why:'Antes de agir, descubra a causa: preço, medo, demora no agendamento, explicação ou concorrência.' },
+    { id:'t-falta-acao', level:4, tags:['agenda'], type:'mc', q:'As faltas estão em 15%. Qual ação costuma ter o melhor custo-benefício?',
+      opts:['Confirmar a consulta na véspera, por mensagem', 'Cobrar multa de todo paciente que faltar', 'Contratar mais uma pessoa para a recepção', 'Aumentar o preço para compensar as faltas'],
+      why:'Confirmar custa pouco e libera o horário para encaixe quando o paciente desiste. Meça antes e depois na sua clínica.' },
+    { id:'t-hora', level:4, tags:['receita'], type:'mc', q:'Uma consulta rende R$ 300 em 20 min; um exame rende R$ 200 em 10 min. Por hora de agenda…',
+      opts:['O exame rende mais: R$ 1.200 contra R$ 900', 'A consulta rende mais, porque o preço é maior', 'Os dois rendem o mesmo valor por hora', 'Não dá para comparar serviços diferentes'],
+      why:'Consulta: 3 por hora × 300 = 900. Exame: 6 por hora × 200 = 1.200. Compare também a margem (semana 4), não só a receita.' },
+
+    { id:'c-ticket', level:3, tags:['receita'], type:'num', gen(){
+      const n = pick([280, 320, 360, 400, 450]), t = pick([180, 200, 220, 250, 280]), R = n * t;
+      return { q:'Qual é o ticket médio do mês?', data:[['Receita do mês', brl(R)], ['Atendimentos', f(n, 0)]], ans:t, unit:'reais', tol:1,
+        hint:'Receita ÷ atendimentos.', steps:[f2(R) + ' ÷ ' + n + ' = ' + brl(t)],
+        g:[{ p:'Receita ÷ atendimentos', a:t }],
+        why:'É o valor médio por atendimento. Se cair, veja se mudou o mix (mais convênio, mais retorno) ou o preço.' };
+    }},
+    { id:'c-ocup', level:3, tags:['agenda'], type:'num', gen(){
+      const H_ = pick([300, 360, 400, 480]), p = pick([65, 70, 75, 80, 85, 90]), u = H_ * p / 100;
+      return { q:'Qual é a taxa de ocupação da agenda?', data:[['Horários disponíveis no mês', f(H_, 0)], ['Horários usados', f(u, 0)]], ans:p, unit:'%', tol:0.5,
+        hint:'Usados ÷ disponíveis × 100.', steps:[f(u, 0) + ' ÷ ' + H_ + ' = ' + f(p / 100, 2), 'Em porcentagem: ' + pc(p)],
+        g:[{ p:'Usados ÷ disponíveis (em fração)', a:p / 100, tol:0.005, u:'' }, { p:'Vezes 100', a:p, u:'%' }],
+        why:'É quanto da capacidade virou atendimento. O resto é custo fixo pago sem receita.' };
+    }},
+    { id:'c-faltas', level:3, tags:['agenda'], type:'num', gen(){
+      const A = pick([200, 250, 300, 400]), p = pick([6, 8, 10, 12, 15]), F = A * p / 100;
+      return { q:'Qual é a taxa de faltas?', data:[['Pacientes agendados', f(A, 0)], ['Faltaram', f(F, 0)]], ans:p, unit:'%', tol:0.5,
+        hint:'Faltas ÷ agendados × 100.', steps:[f(F, 0) + ' ÷ ' + A + ' = ' + f(p / 100, 2), 'Em porcentagem: ' + pc(p)],
+        g:[{ p:'Faltas ÷ agendados (em fração)', a:p / 100, tol:0.005, u:'' }, { p:'Vezes 100', a:p, u:'%' }],
+        why:'A base são os agendados. Acompanhe mês a mês: é um dos indicadores mais fáceis de melhorar.' };
+    }},
+    { id:'c-faltas-custo', level:3, tags:['agenda'], type:'num', gen(){
+      const F = pick([20, 25, 30, 36, 40]), t = pick([150, 200, 250, 300]), a = F * t;
+      return { q:'Quanto de receita as faltas deixam de trazer no mês?', data:[['Faltas no mês', f(F, 0)], ['Ticket médio', brl(t)]], ans:a, unit:'reais', tol:1,
+        hint:'Faltas × ticket médio.', steps:[F + ' × ' + f2(t) + ' = ' + brl(a)],
+        g:[{ p:'Faltas × ticket médio', a:a }],
+        why:'É o teto do ganho se nenhum horário ficasse vazio. Na prática, parte se recupera com encaixes.' };
+    }},
+    { id:'c-conv', level:3, tags:['funil'], type:'num', gen(){
+      const I = pick([20, 25, 40, 50]), p = pick([40, 50, 60, 70, 80]), C = I * p / 100;
+      return { q:'Qual é a taxa de conversão cirúrgica?', data:[['Pacientes com indicação de cirurgia', f(I, 0)], ['Operaram com você', f(C, 0)]], ans:p, unit:'%', tol:0.5,
+        hint:'Operaram ÷ indicados × 100.', steps:[f(C, 0) + ' ÷ ' + I + ' = ' + f(p / 100, 2), 'Em porcentagem: ' + pc(p)],
+        g:[{ p:'Operaram ÷ indicados (em fração)', a:p / 100, tol:0.005, u:'' }, { p:'Vezes 100', a:p, u:'%' }],
+        why:'Queda na conversão pede investigação: preço, medo, explicação, demora para agendar ou concorrência.' };
+    }},
+    { id:'c-receita', level:3, tags:['receita'], type:'num', gen(){
+      const Hd = pick([300, 400, 500]), p = pick([70, 75, 80, 85]), t = pick([200, 220, 250]), n = Hd * p / 100, a = n * t;
+      return { q:'Qual é a receita do mês pela árvore da receita?', data:[['Horários disponíveis', f(Hd, 0)], ['Ocupação', pc(p)], ['Ticket médio', brl(t)]], ans:a, unit:'reais', tol:1,
+        hint:'Primeiro os atendimentos (horários × ocupação), depois × ticket.', steps:['Atendimentos: ' + Hd + ' × ' + pc(p) + ' = ' + f(n, 0), f(n, 0) + ' × ' + f2(t) + ' = ' + brl(a)],
+        g:[{ p:'Atendimentos: horários × ocupação', a:n, u:'atendimentos' }, { p:'Atendimentos × ticket', a:a }],
+        why:'Capacidade × ocupação × ticket: cada galho da árvore é uma alavanca diferente.' };
+    }},
+    { id:'c-hora', level:3, tags:['receita'], type:'num', gen(){
+      const h = pick([80, 100, 120, 160]), v = pick([400, 500, 600, 750]), R = h * v;
+      return { q:'Qual é a receita por hora de agenda?', data:[['Receita do mês', brl(R)], ['Horas de agenda no mês', f(h, 0)]], ans:v, unit:'reais/hora', tol:1,
+        hint:'Receita ÷ horas.', steps:[f2(R) + ' ÷ ' + h + ' = ' + brl(v) + ' por hora'],
+        g:[{ p:'Receita ÷ horas de agenda', a:v }],
+        why:'A hora de agenda é o recurso escasso. Compare serviços pela receita (e pela margem) por hora.' };
+    }},
+    { id:'c-ganho-ocup', level:3, tags:['receita'], type:'num', gen(){
+      const Hd = pick([300, 400, 500]), d = pick([5, 10]), t = pick([200, 250, 300]), extra = Hd * d / 100, a = extra * t;
+      return { q:'Quanto a receita sobe se a ocupação subir ' + d + ' pontos percentuais?', data:[['Horários disponíveis', f(Hd, 0)], ['Aumento da ocupação', d + ' pontos (ex.: de 75% para ' + (75 + d) + '%)'], ['Ticket médio', brl(t)]], ans:a, unit:'reais', tol:1,
+        hint:'Horários a mais (disponíveis × pontos) × ticket.', steps:['Atendimentos a mais: ' + Hd + ' × ' + d + '% = ' + f(extra, 0), f(extra, 0) + ' × ' + f2(t) + ' = ' + brl(a)],
+        g:[{ p:'Atendimentos a mais', a:extra, u:'atendimentos' }, { p:'Vezes o ticket', a:a }],
+        why:'Encher a agenda usa uma estrutura que você já paga. Por isso costuma ser a alavanca mais barata.' };
+    }},
+    { id:'c-ticket-real', level:3, tags:['agenda'], type:'num', gen(){
+      const P = pick([240, 300, 320]), Rt = pick([60, 80, 100]), t = pick([200, 250]), R = P * t, n = P + Rt, a = R / n;
+      return { q:'Qual é o ticket por atendimento, contando os retornos sem cobrança?', data:[['Atendimentos pagos', f(P, 0)], ['Retornos sem cobrança', f(Rt, 0)], ['Valor médio do atendimento pago', brl(t)]], ans:a, unit:'reais', tol:1,
+        hint:'Receita (pagos × valor) ÷ todos os atendimentos.', steps:['Receita: ' + P + ' × ' + f2(t) + ' = ' + brl(R), 'Todos os atendimentos: ' + P + ' + ' + Rt + ' = ' + n, f2(R) + ' ÷ ' + n + ' = ' + brl(a)],
+        g:[{ p:'Receita (pagos × valor)', a:R }, { p:'Total de atendimentos (pagos + retornos)', a:n, u:'atendimentos' }, { p:'Receita ÷ total', a:a }],
+        why:'O retorno ocupa um horário que poderia ser pago. O ticket por atendimento mostra esse custo escondido.' };
+    }},
+    { id:'c-media3', level:3, tags:['painel'], type:'num', gen(){
+      const v = [rnd(70, 88), rnd(70, 88), rnd(70, 88)], a = (v[0] + v[1] + v[2]) / 3;
+      return { q:'Qual é a média de ocupação dos últimos 3 meses?', data:[['Mês 1', pc(v[0])], ['Mês 2', pc(v[1])], ['Mês 3', pc(v[2])]], ans:a, unit:'%', tol:0.15,
+        hint:'Some os três e divida por 3.', steps:[v.join(' + ') + ' = ' + (v[0] + v[1] + v[2]), (v[0] + v[1] + v[2]) + ' ÷ 3 = ' + pc(a)],
+        g:[{ p:'Soma dos três meses', a:v[0] + v[1] + v[2], u:'' }, { p:'Dividido por 3', a:a }],
+        why:'A média de 3 meses suaviza o ruído de um mês isolado. Compare com a média dos 3 meses anteriores.' };
+    }},
+    { id:'c-indicacoes', level:3, tags:['funil'], type:'num', gen(){
+      const M = pick([12, 15, 18, 20, 24]), p = pick([40, 50, 60, 75]), a = Math.ceil(M / (p / 100) - 1e-9);
+      return { q:'Quantas indicações por mês são necessárias para chegar à meta de cirurgias?', data:[['Meta de cirurgias por mês', f(M, 0)], ['Conversão cirúrgica', pc(p)]], ans:a, unit:'indicações', tol:1,
+        hint:'Meta ÷ conversão (em fração). Arredonde para cima.', steps:[M + ' ÷ ' + f(p / 100, 2) + ' = ' + f(M / (p / 100), 1), 'Arredondando para cima: ' + a],
+        g:[{ p:'Meta ÷ conversão (em fração)', a:M / (p / 100), u:'indicações', tol:0.1 }, { p:'Arredonde para cima', a:a, u:'indicações', tol:0.5 }],
+        why:'O funil roda de trás para a frente: da meta de cirurgias você chega às indicações, e delas às consultas necessárias.' };
+    }},
+
+    { id:'t-f-painel', level:5, tags:['painel'], type:'free', q:'Monte o painel mensal da sua clínica: de 5 a 7 indicadores, com a fórmula e a meta de cada um.',
+      model:'Exemplo: receita do mês; ticket médio (receita ÷ atendimentos); ocupação (usados ÷ disponíveis, meta 85%); faltas (faltas ÷ agendados, meta abaixo de 8%); conversão cirúrgica (operados ÷ indicados); pacientes novos no mês; menor saldo de caixa projetado (semana 6). As metas são suas: comece pelo seu histórico.',
+      crit:['Tem de 5 a 7 indicadores', 'Cada um tem fórmula e meta', 'Cobre receita, agenda, funil e caixa'] },
+    { id:'t-f-analogia', level:5, tags:['painel'], type:'free', q:'Explique ao sócio, com uma analogia sua, por que um mês ruim não é tendência, mas também não deve ser ignorado.',
+      model:'Exemplo: é como uma pressão alta numa consulta. Você não fecha diagnóstico com uma medida, mas pede novas medidas e investiga. Com indicadores, olhe a média de 3 meses e procure a causa.',
+      crit:['Diferencia ruído de tendência', 'Diz o que fazer: acompanhar e investigar', 'A analogia é sua'] },
+    { id:'t-f-faltas', level:5, tags:['agenda'], type:'free', q:'As faltas estão em 15%. Escreva 3 ações, em ordem, e como vai medir se funcionaram.',
+      model:'1) Confirmar na véspera por mensagem; 2) lista de espera para encaixe nos horários liberados; 3) avisar a política de remarcação no agendamento. Medida: taxa de faltas mensal, antes e depois, e quantos horários liberados foram reaproveitados.',
+      crit:['Começa pela ação mais barata', 'Inclui reaproveitar o horário vazio', 'Define como medir antes e depois'] }
+  ];
+  BANK.forEach(q => { if (q.type === 'mc') q.a = 0; });
+  const GUIDE = {
+    't-ticket-def':{ ill:D2, steps:['Ticket é o valor médio de cada atendimento.', 'Média: o total dividido pela quantidade.'] },
+    't-ocup-def':{ ill:D3, steps:['Ocupação mede o uso da capacidade.', 'Capacidade são os horários disponíveis.'] },
+    't-falta-def':{ ill:D4, steps:['Quem pode faltar? Só quem foi agendado.', 'Então a base da conta são os agendados.'] },
+    't-conv-def':{ ill:D5, steps:['Converter é transformar indicação em cirurgia.', 'De quantos indicados, quantos operaram?'] },
+    't-arvore':{ ill:D1, steps:['Receita é quantidade × valor.', 'Qual decomposição separa quantidade de valor?'] },
+    't-tendencia':{ ill:D8, steps:['Pense numa pressão alta em uma consulta só.', 'Você não ignora, mas confirma antes de tratar.'] },
+    't-faltas-custo':{ ill:D4, steps:['O aluguel muda se o paciente faltar?', 'Então o horário vazio é custo sem receita.'] },
+    't-poucos':{ ill:D10, steps:['Pense nos sinais vitais: são poucos.', 'Indicador bom é o que muda uma decisão.'] },
+    't-semaforo':{ ill:D9, steps:['Pense na luz do painel do carro.', 'Ela acende para dizer: olhe aqui agora.'] },
+    't-retorno':{ ill:D7, steps:['O retorno sem cobrança usa um horário?', 'E traz receita?'] },
+    't-engano':{ ill:D12, steps:['A agenda encheu, mas a receita não mudou.', 'Que tipo de atendimento ocupa horário sem trazer receita?'] },
+    't-alavanca':{ ill:D11, steps:['Onde está a maior folga: preço ou agenda?', 'Com o preço já alto, qual alavanca sobra?'] },
+    't-conv-baixa':{ ill:D5, steps:['As indicações continuam iguais.', 'O que mudou foi a decisão do paciente. Por quê?'] },
+    't-falta-acao':{ ill:D4, steps:['Compare o custo de cada ação.', 'Qual custa pouco e ainda libera o horário para outro paciente?'] },
+    't-hora':{ ill:D6, steps:['Quantas consultas de 20 min cabem em uma hora? E exames de 10 min?', 'Multiplique cada uma pelo valor.'] },
+    'c-ticket':{ ill:D2 }, 'c-ocup':{ ill:D3 }, 'c-faltas':{ ill:D4 }, 'c-faltas-custo':{ ill:D4 }, 'c-conv':{ ill:D5 }, 'c-receita':{ ill:D1 },
+    'c-hora':{ ill:D6 }, 'c-ganho-ocup':{ ill:D11 }, 'c-ticket-real':{ ill:D7 }, 'c-media3':{ ill:D8 }, 'c-indicacoes':{ ill:D5 },
+    't-f-painel':{ ill:D10 }, 't-f-analogia':{ ill:D8 }, 't-f-faltas':{ ill:D4 }
+  };
+  /* painel de indicadores com semáforo: rows [{l, v, meta, c}] */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  function kpis(rows, label, o){
+    o = o || {}; const W = 320, rh = 30, top = o.title ? 24 : 6, Hh = top + rows.length * rh + (o.note ? 22 : 6);
+    let g = o.title ? '<text x="8" y="14" class="il-s" text-anchor="start">' + esc(o.title) + '</text>' : '';
+    rows.forEach((rw, i) => {
+      const y = top + i * rh;
+      g += '<rect x="6" y="' + y + '" width="308" height="' + (rh - 4) + '" rx="8" class="f-surface il-box"/>';
+      g += '<circle cx="22" cy="' + (y + 13) + '" r="7" class="f-' + rw.c + '"/>';
+      g += '<text x="36" y="' + (y + 17) + '" class="il-b" text-anchor="start">' + esc(rw.l) + '</text>';
+      g += '<text x="' + (rw.meta ? 236 : 306) + '" y="' + (y + 17) + '" class="il-b" text-anchor="end">' + esc(rw.v) + '</text>';
+      if (rw.meta) g += '<text x="306" y="' + (y + 17) + '" class="il-s" text-anchor="end">' + esc(rw.meta) + '</text>';
+    });
+    if (o.note) g += '<text x="8" y="' + (Hh - 6) + '" class="il-s" text-anchor="start">' + esc(o.note) + '</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + esc(label) + '">' + g + '</svg>';
+  }
+  const ILL = {};
+  ILL[D1] = () => IL.flow([{ l:'500|horários' }, { l:'× 80%|ocupação' }, { l:'× R$ 250|ticket', c:'oksoft' }], 'Árvore da receita: 500 horários vezes 80% de ocupação vezes 250 reais de ticket dá 100 mil reais', { note:'400 atendimentos × R$ 250 = R$ 100 mil' });
+  ILL[D2] = () => IL.bars([{ l:'Particular|100 × R$ 400', v:400, c:'water', top:'R$ 400' }, { l:'Convênio|200 × R$ 120', v:120, c:'amber', top:'R$ 120' }], 'Ticket médio: 64 mil reais divididos por 300 atendimentos dá cerca de 213 reais', { hline:{ v:213.33, l:'ticket médio: R$ 213' }, title:'O mix puxa o ticket médio' });
+  ILL[D3] = () => IL.seats([{ l:'Agenda da semana', total:20, filled:16, s:'16 de 20 usados: 80%' }], 'Agenda com 20 horários, 16 usados: ocupação de 80%');
+  ILL[D4] = () => IL.seats([{ l:'Agendados: 20', total:20, filled:17, s:'3 faltaram: 15%' }], 'De 20 pacientes agendados, 3 faltaram: 15% de faltas');
+  ILL[D5] = () => IL.stack([{ l:'Indicações de cirurgia: 50', segs:[{ v:50, c:'water', l:'indicados', in:'50' }] }, { l:'Operaram com você: 30', segs:[{ v:30, c:'ok', l:'operaram', in:'60%' }, { v:20, c:'ambersoft', l:'não operaram' }] }], 'Funil: de 50 indicações, 30 operaram, conversão de 60%', { max:50 });
+  ILL[D6] = () => IL.bars([{ l:'Consulta|20 min × R$ 300', v:900, c:'water', top:'R$ 900/h' }, { l:'Exame|10 min × R$ 200', v:1200, c:'ok', top:'R$ 1.200/h' }], 'Por hora de agenda, o exame rende 1.200 reais e a consulta 900', { title:'Receita por hora de agenda (exemplo)' });
+  ILL[D7] = () => IL.stack([{ l:'400 atendimentos no mês', segs:[{ v:300, c:'ok', l:'pagos', in:'300 pagos' }, { v:100, c:'amber', l:'retornos sem cobrança', in:'100' }] }], 'De 400 atendimentos, 100 são retornos sem cobrança', { note:'Receita: 300 × R$ 250 = R$ 75 mil|Por atendimento: R$ 75 mil ÷ 400 = R$ 187,50' });
+  ILL[D8] = () => IL.lines({ H:190, xmax:7.4, ymin:60, ymax:92, series:[{ pts:[[1, 80], [2, 84], [3, 76], [4, 82], [5, 78], [6, 74], [7, 80]], c:'muted', l:'mês a mês', lpos:'start', ly:24 }, { pts:[[3, 80], [4, 80.7], [5, 78.7], [6, 78], [7, 77.3]], c:'water', l:'média de 3 meses', ly:40 }], xl:'meses', yl:'ocupação (%)' }, 'Ocupação mês a mês oscila; a média de 3 meses mostra a tendência de leve queda');
+  ILL[D9] = () => kpis([{ l:'Ocupação', v:'78%', meta:'meta 85%', c:'amber' }, { l:'Faltas', v:'12%', meta:'meta < 8%', c:'bad' }, { l:'Conversão cirúrgica', v:'62%', meta:'meta 60%', c:'ok' }], 'Semáforo: ocupação em atenção, faltas em vermelho, conversão no verde', { note:'verde: na meta · amarelo: atenção · vermelho: agir' });
+  ILL[D10] = () => kpis([{ l:'Receita do mês', v:'R$ 100 mil', c:'water' }, { l:'Ticket médio', v:'R$ 250', c:'water' }, { l:'Ocupação', v:'80%', c:'water' }, { l:'Faltas', v:'10%', c:'water' }, { l:'Conversão cirúrgica', v:'60%', c:'water' }, { l:'Pacientes novos', v:'120', c:'water' }, { l:'Menor saldo projetado', v:'R$ 18 mil', c:'water' }], 'Painel com 7 indicadores, como sinais vitais da clínica', { title:'Os sinais vitais da clínica (exemplo)' });
+  ILL[D11] = () => IL.bars([{ l:'Hoje|75% · R$ 250', v:75, c:'muted', top:'R$ 75 mil' }, { l:'+5 pontos de|ocupação', v:80, c:'ok', top:'R$ 80 mil' }, { l:'+5% no|ticket', v:78.75, c:'water', top:'R$ 78,75 mil' }], 'Com 400 horários, 5 pontos a mais de ocupação rendem 5 mil; 5% a mais no ticket rendem 3,75 mil', { max:86, title:'400 horários no mês: o que rende mais?' });
+  ILL[D12] = () => IL.stack([{ l:'Antes: ocupação 75%', r:'R$ 75 mil', segs:[{ v:300, c:'ok', l:'pagos' }, { v:100, c:'line', l:'vazios' }] }, { l:'Depois: ocupação 90%', r:'R$ 75 mil', segs:[{ v:300, c:'ok', l:'pagos' }, { v:60, c:'amber', l:'retornos sem cobrança' }, { v:40, c:'line', l:'vazios' }] }], 'A ocupação subiu de 75% para 90% com retornos sem cobrança, e a receita ficou igual', { note:'A agenda encheu; a receita, não.' });
+  const LEARN = [
+    { tag:'receita', t:D1, frase:'Receita = horários disponíveis × ocupação × ticket médio. Quando a receita muda, descubra qual galho mudou.', ana:'É a conta de luz: consumo × tarifa. Para entender a conta alta, você separa os dois.', conta:'500 horários × 80% de ocupação = 400 atendimentos. 400 × R$ 250 = R$ 100 mil.' },
+    { tag:'receita', t:D2, frase:'Ticket médio = receita ÷ atendimentos. O mix de particular, convênio, exames e retornos puxa esse número para cima ou para baixo.', ana:'É o valor médio da comanda de um restaurante: depende do que cada mesa pediu.', conta:'100 particulares a R$ 400 e 200 convênios a R$ 120: R$ 64 mil ÷ 300 = cerca de R$ 213 por atendimento.' },
+    { tag:'agenda', t:D3, frase:'Ocupação = horários usados ÷ horários disponíveis. Horário vazio é aluguel, salário e equipamento pagos sem receita.', ana:'São os assentos ocupados de um avião: o voo custa quase o mesmo cheio ou vazio.', conta:'400 horários no mês e 320 usados: 320 ÷ 400 = 80%.' },
+    { tag:'agenda', t:D4, frase:'Taxa de faltas = faltas ÷ agendados. Cada falta é um horário pago sem receita, a menos que você consiga um encaixe.', ana:'É por isso que as companhias aéreas vendem mais assentos do que o avião tem.', conta:'De 400 agendados, 40 faltaram: 10%. Com ticket de R$ 250, são até R$ 10 mil por mês. A taxa varia muito entre clínicas: meça a sua.' },
+    { tag:'funil', t:D5, frase:'Conversão cirúrgica = cirurgias feitas ÷ cirurgias indicadas. É o fim do funil: contato → consulta → indicação → cirurgia.', ana:'É um funil de vendas: em cada etapa alguém fica pelo caminho.', conta:'50 pacientes com indicação de catarata e 30 operaram com você: 30 ÷ 50 = 60%.' },
+    { tag:'receita', t:D6, frase:'Receita por hora = receita ÷ horas de agenda. A hora de agenda é o seu recurso mais escasso.', ana:'É o faturamento por metro quadrado de uma loja: compara vitrines de tamanhos diferentes.', conta:'R$ 100 mil em 160 horas de agenda: R$ 625 por hora. Consulta de 20 min a R$ 300 rende R$ 900 por hora; exame de 10 min a R$ 200, R$ 1.200 por hora.' },
+    { tag:'agenda', t:D7, frase:'Retornos sem cobrança ocupam horários e não trazem receita. Meça o ticket por atendimento e o ticket por paciente pagante.', ana:'É a garantia do mecânico: o carro volta para a oficina, ocupa o elevador e não paga de novo.', conta:'300 pagos a R$ 250 e 100 retornos: R$ 75 mil ÷ 400 = R$ 187,50 por atendimento, e não R$ 250.' },
+    { tag:'painel', t:D8, frase:'Um mês isolado pode ser ruído. Acompanhe a média dos últimos 3 meses e compare com os 3 anteriores.', ana:'É a pressão arterial: uma medida alta não fecha diagnóstico, mas você também não a ignora. Repete e investiga.', conta:'Ocupação de 82%, 78% e 74%: média de 78%. Se os 3 meses anteriores tinham média de 81%, há uma tendência de queda.' },
+    { tag:'painel', t:D9, frase:'Cada indicador precisa de uma meta e de faixas: verde (na meta), amarelo (atenção) e vermelho (agir). Assim você vê na hora onde agir.', ana:'É a luz do painel do carro: só acende quando você precisa olhar.', conta:'Exemplo: ocupação com meta de 85%; amarelo entre 75% e 85%; vermelho abaixo de 75%. As faixas são suas: comece pelo histórico da clínica.' },
+    { tag:'painel', t:D10, frase:'Escolha de 5 a 7 indicadores ligados a decisões. Indicador que não muda nenhuma decisão é ruído.', ana:'São os sinais vitais: poucos números que dizem muito sobre o paciente.', conta:'Um painel possível: receita, ticket médio, ocupação, faltas, conversão cirúrgica, pacientes novos e o menor saldo projetado (semana 6).' },
+    { tag:'receita', t:D11, frase:'Compare as alavancas em reais. Com agenda ociosa, encher horários costuma render mais que subir o preço, porque usa uma estrutura que você já paga.', ana:'É tapar o furo do balde antes de abrir mais a torneira.', conta:'400 horários, 75% de ocupação, ticket de R$ 250: R$ 75 mil. Mais 5 pontos de ocupação: R$ 80 mil (+R$ 5 mil). Mais 5% no ticket: R$ 78,75 mil (+R$ 3,75 mil).' },
+    { tag:'painel', t:D12, frase:'Um indicador sozinho pode enganar, principalmente quando vira meta da equipe. Olhe os indicadores em par: ocupação com ticket, conversão com indicações.', ana:'É medir só a glicemia de jejum: ela pode estar boa enquanto a hemoglobina glicada mostra outra história.', conta:'A ocupação subiu de 75% para 90% com 60 retornos sem cobrança: a agenda encheu, mas a receita ficou em R$ 75 mil.' }
+  ];
+  const TAGS = { receita:'Receita e ticket', agenda:'Agenda: ocupação e faltas', funil:'Funil e conversão', painel:'Painel e metas' };
+  return { BANK, GUIDE, ILL, LEARN, TAGS, kpis };
+})(H);
+
 const OPT_FIX = {"w1:t-oport": ["O que o dinheiro renderia na melhor alternativa", "O desconto que o fornecedor oferece para quem paga à vista", "O valor do frete e da instalação somados ao preço do aparelho", "A taxa que a maquininha cobra para liberar o dinheiro antes"], "w1:p-semjuros": ["Tem juros embutidos: é o desconto que você deixa de ganhar", "Não tem custo algum, já que o fornecedor não cobra juros", "É sempre mais barato, porque você paga em prestações pequenas", "Só tem custo se você atrasar alguma das parcelas combinadas"], "w1:pb-def": ["O tempo para o equipamento se pagar com a margem que gera", "O prazo de garantia oferecido pelo fabricante do aparelho", "O número de meses até a entrega e a instalação do equipamento", "O período em que o equipamento perde valor na contabilidade"], "w1:c-tco": ["Preço, frete, instalação, manutenção e tempo parado", "Só o preço que consta na proposta comercial do fornecedor", "O preço e a garantia, porque o resto é custo do fornecedor", "Apenas o valor da parcela mensal que cabe no caixa"], "w1:p-curto": ["Prazo curto: o mesmo valor em menos tempo vira taxa maior ao mês", "O fornecedor errou a conta ao somar o frete dentro da parcela", "A taxa mensal fica sempre igual, qualquer que seja o prazo", "Acréscimos pequenos nunca representam taxas altas ao mês"], "w1:pb-uso": ["A margem mensal vem do número de exames feitos", "O preço do equipamento muda todo mês com o câmbio do dólar", "A garantia só vale para o equipamento que é usado todo dia", "O payback independe do uso: depende só do valor pago"], "w1:comp-justa": ["Marcas e recursos diferem, além de garantia e assistência", "O preço é irrelevante, só importa a marca do fabricante", "Aparelhos do mesmo tipo entregam sempre o mesmo, só muda o preço", "O frete costuma ser igual em todos os fornecedores e cidades"], "w1:caixa-avista": ["Quando deixa a clínica sem capital de giro", "Quando o fornecedor é grande e conhecido no mercado", "Quando o equipamento é entregue em menos de uma semana", "Nunca: o desconto à vista sempre compensa"], "w1:dre-equip": ["Não: o custo entra aos poucos, como depreciação", "Sim: o que sai do caixa no mês entra inteiro na DRE", "Sim, mas só se o equipamento for pago em parcelas", "Não: equipamento nunca aparece na DRE, só no caixa"], "w1:upgrade": ["A diferença de preço contra a margem extra que o top gera", "O preço inteiro do modelo top contra o valor de revenda", "Só o prazo de garantia dos dois modelos lado a lado", "Apenas o tamanho do desconto que o vendedor oferece"], "w1:price-juros": ["Nas primeiras parcelas, quando o saldo devedor é maior", "Nas últimas parcelas, quando o prazo está acabando", "Distribuídos por igual em todas as parcelas do contrato", "Concentrados na parcela final, paga junto com a quitação"], "w1:d-regra2": ["Parcelar e deixar o dinheiro aplicado, rendendo", "Pagar à vista, para acabar logo com a dívida", "Pagar à vista, porque dívida nunca compensa", "Tanto faz, porque as duas opções custam o mesmo"], "w1:d-caixa": ["Parcelar: a alternativa real custa 2,5%", "Pagar à vista e antecipar recebíveis depois, sem problemas", "Pagar à vista: 1,6% é mais caro que o rendimento", "Tanto faz: as duas opções acabam custando o mesmo"], "w1:d-vw2": ["Caro: equivale a perto de 7% ao mês", "Barato: são menos de 2% do valor total do pedido", "Sem custo: o acréscimo é só o frete da entrega", "Igual ao cartão em 5x, que também tem juros embutidos"], "w1:d-ocioso": ["4 vezes maior, porque a margem mensal cai a um quarto", "Igual, porque o preço e a margem por exame são iguais", "2 vezes maior, porque o uso caiu pela metade", "Menor, porque o aparelho desgasta menos com pouco uso"], "w1:d-garantia": ["O custo de manutenção após a garantia e o risco de parar", "Nada: o payback é o único número que importa na decisão", "Trocar o equipamento por um novo assim que a garantia acabar", "Só o preço de compra, pois a garantia já cobre o resto"], "w1:d-comparar": ["Recursos, garantia, assistência na região e confiabilidade", "Só o prazo de entrega, já que os dois fazem o mesmo exame", "A cor e o tamanho, que decidem o encaixe na sala de exames", "Nada além do preço: o mais barato sempre é a melhor escolha"], "w1:d-primeiro": ["O que é indispensável para atender e gera receita todo dia", "O mais caro, porque costuma ser o de melhor qualidade", "O que tem mais desconto na proposta, para economizar", "O de marca mais conhecida, para valorizar a clínica"], "w2:fx-def": ["O que você paga todo mês, com qualquer volume de atendimentos", "O que aparece apenas quando um paciente é atendido", "O valor pago uma única vez na compra de um equipamento", "O imposto que incide sobre cada consulta realizada"], "w2:vr-ex": ["O descartável usado em cada exame realizado", "O salário fixo da secretária da recepção", "A mensalidade do sistema de prontuário", "O aluguel da sala onde ficam os equipamentos"], "w2:vr-pct": ["Variável, proporcional à receita", "Fixo, porque a taxa é combinada em contrato uma só vez", "Investimento, porque a máquina fica na clínica", "Depreciação, pois a maquininha se desgasta com o uso"], "w2:mx-def": ["Tem uma parte fixa e outra que cresce com o uso", "É a metade de um custo fixo, pago em dois meses", "É um custo que só aparece uma vez a cada seis meses", "É um custo que não tem nota fiscal nem comprovante"], "w2:rt-def": ["Dividir um custo compartilhado por um critério combinado", "Um desconto que o fornecedor dá a quem compra em volume", "Um tipo de imposto cobrado sobre o faturamento da clínica", "Cortar um custo para reduzir o valor pago por mês"], "w2:oc-why": ["O custo fixo é dividido por menos atendimentos", "O custo variável de cada atendimento sobe com a ociosidade", "O aluguel sobe automaticamente quando o movimento cai", "O imposto sobre a receita aumenta quando a agenda esvazia"], "w2:ms-why": ["Senão a maioria dos meses parece mais barata do que é", "Para pagar menos imposto sobre os custos anuais", "Porque o fornecedor cobra tudo em doze parcelas", "Não é necessário: basta pagar quando o custo vencer"], "w2:dg-why": ["Fica estável até um limite e depois salta de uma vez", "Sobe um pouco a cada novo paciente atendido", "Diminui gradualmente com o passar dos meses", "Nunca muda, mesmo com o crescimento da clínica"], "w2:pl-why": ["Sem ele, a clínica parece mais lucrativa do que é", "Porque ele é um custo variável de cada consulta", "Porque ele sempre reduz o imposto da empresa", "Porque a lei exige que apareça numa linha separada"], "w2:dp-why": ["Fixo: acontece todo mês, com qualquer volume", "Variável: cresce a cada exame feito no aparelho", "Não é custo, porque não sai dinheiro da conta", "Só existe no ano em que o equipamento é comprado"], "w2:en-why": ["Semivariável: tem uma base e cresce com o uso", "Totalmente fixa, igual em todos os meses do ano", "Totalmente variável: zera quando a clínica fecha", "Um investimento, e não um custo da operação"], "w2:pr-why": ["Poucas linhas concentram a maior parte: é onde negociar", "A contabilidade exige essa ordem nos relatórios oficiais", "Para pagar os custos na ordem em que aparecem na lista", "Porque a ordem altera o valor total do custo fixo"], "w2:hr-why": ["Quanto cada hora aberta custa, com ou sem paciente", "O valor que o paciente paga por uma hora de consulta", "O salário por hora de toda a equipe da clínica", "O imposto que incide sobre cada hora trabalhada"], "w2:a-agenda": ["Encher a agenda, mantendo os mesmos custos fixos", "Cortar pequenos gastos, como o café da recepção", "Trocar a maquininha por uma de taxa menor", "Comprar mais um equipamento para atrair pacientes"], "w2:a-degrau": ["Se a receita extra paga o salto do custo fixo", "Contratar de imediato, para a equipe nunca ficar apertada", "Se dá para baixar o preço e atrair mais pacientes", "Se o sistema da recepção tem aparência moderna"], "w2:a-repasse": ["Variável: só existe quando ele atende", "Fixo, porque o contrato com o parceiro é mensal", "Depreciação, já que o parceiro usa os equipamentos", "Investimento, porque atrai mais pacientes para a clínica"], "w2:a-rateio": ["Dividir pelas horas de uso, combinado por escrito", "Meio a meio, sempre, para evitar discussão", "Quem fatura menos paga mais, para compensar", "Sem critério fixo: cada mês um dos dois paga"], "w3:mc-def": ["Preço menos os custos variáveis do atendimento", "Preço menos o custo fixo do mês dividido pelos atendimentos", "O lucro do mês depois de pagar impostos e pró-labore", "A receita total dividida pelo número de atendimentos"], "w3:pe-def": ["O volume em que a receita paga exatamente todos os custos", "O mês em que a clínica passa a ter lucro acumulado", "O maior lucro que a clínica consegue ter em um mês", "O menor preço pelo qual cada consulta pode ser vendida"], "w3:ms-def": ["Quanto o volume previsto pode cair antes de dar prejuízo", "O lucro mínimo que a clínica tem garantido por mês", "O desconto máximo que dá para oferecer sem perder", "A reserva de caixa guardada para meses de agenda fraca"], "w3:imc-def": ["Margem de contribuição ÷ preço do atendimento", "Lucro líquido ÷ custo fixo do mês", "Preço ÷ custo variável de cada atendimento", "Receita total ÷ número de atendimentos feitos"], "w3:pe-formula": ["Custo fixo ÷ margem de contribuição por atendimento", "Custo fixo ÷ preço médio de cada atendimento", "Receita total ÷ custo variável por atendimento", "Margem de contribuição × custo fixo do mês"], "w3:mc-fixo": ["Ele não muda a cada atendimento: a margem existe para pagá-lo", "Porque ele costuma ser pequeno em comparação com os variáveis", "Porque o custo fixo só é pago uma vez por ano, e não por mês", "Ele entra, sim: a margem é o preço menos todos os custos"], "w3:pe-arred": ["76: arredonde para cima, pois 75 não cobre todo o fixo", "75: arredonde para baixo, pois atendimento não se divide", "75,4: use o número exato, com a casa decimal", "70: arredonde para a dezena mais próxima"], "w3:pe-acima": ["Vira lucro igual à sua margem de contribuição", "Vira lucro igual ao preço inteiro cobrado", "Não muda o resultado, porque o fixo já foi pago", "Dá prejuízo, porque o custo variável continua"], "w3:mix-why": ["Cada serviço tem uma margem, e a média depende da mistura", "Porque o mix altera o custo fixo mensal da clínica", "Porque o mix altera a alíquota de imposto sobre a receita", "Ele não muda: o equilíbrio só depende do custo fixo"], "w3:pe-caixa": ["A depreciação sai (não é saída de dinheiro) e as parcelas entram", "As duas saem da conta, porque nenhuma delas é custo operacional", "As duas entram, porque ambas reduzem o resultado contábil do mês", "A depreciação entra e as parcelas saem do cálculo"], "w3:alav": ["Acima do equilíbrio o lucro sobe rápido; abaixo, o prejuízo também", "O ponto de equilíbrio cai, porque o fixo é diluído mais cedo", "Nada muda no resultado, só no custo de cada atendimento", "O risco da clínica diminui, porque o custo é previsível"], "w3:repasse": ["A margem de contribuição de cada atendimento dele", "O custo fixo mensal, que passa a incluir o repasse", "A depreciação dos equipamentos usados por ele", "Nada, porque o repasse só é pago no fim do ano"], "w3:pe-dia": ["Fica concreto: dá para comparar com a agenda real", "A contabilidade exige o número diário nos relatórios", "Para calcular o imposto devido sobre cada dia", "Porque o equilíbrio mensal não pode ser usado para decidir"], "w3:a-alav": ["Aumentar o custo variável de cada atendimento", "Subir o preço da consulta sem perder pacientes", "Renegociar o aluguel e outros custos fixos", "Priorizar o serviço de maior margem por horário"], "w3:a-mix": ["Ocupar parte dos horários com particular em vez de convênio", "Atender mais convênio, que traz volume garantido", "Cortar pequenos gastos fixos, como o café da equipe", "Manter tudo como está: o mix não afeta o equilíbrio"], "w3:a-ms": ["Uma pequena queda na agenda já leva ao prejuízo", "A clínica está muito segura contra meses fracos", "O preço está alto demais para o mercado", "Não há nada relevante: 5% é um valor comum"], "w3:a-desc": ["Bem mais de 20%, porque o desconto sai da margem", "Exatamente 20% a mais, pois o desconto é proporcional", "Menos de 20% a mais, porque os custos fixos caem junto", "Nenhum aumento, pois o desconto atrai o mesmo público"], "w3:a-abrir": ["Saber se a operação se sustenta e com que folga", "Calcular o imposto que será pago no primeiro ano", "Escolher a decoração e o tamanho da recepção", "Decidir o preço do aluguel junto ao proprietário"], "w3:a-pecx": ["As parcelas de dívida são maiores que a depreciação", "A depreciação é maior do que as parcelas de dívida", "Erro de conta: os dois equilíbrios deveriam ser iguais", "Os impostos entram só no equilíbrio contábil"], "w5:n-formula": ["Contas a receber + Estoques − Fornecedores", "Receita − CPV − Despesas operacionais do mês", "Lucro líquido + Depreciação − Investimentos", "Caixa + Estoques − Empréstimos bancários"], "w5:n-extrato": ["Demonstração do fluxo de caixa", "Demonstração do resultado (DRE)", "Balanço patrimonial", "Cálculo da necessidade de capital de giro"], "w5:n-pl": ["O que sobra: o que a empresa tem menos o que deve", "O dinheiro que está guardado no caixa e nos bancos", "O lucro acumulado nos meses em que a clínica funcionou", "O valor total dos equipamentos comprados pela clínica"], "w5:n-cpv": ["A lente intraocular usada na cirurgia", "O aluguel da sala onde ficam os equipamentos", "O salário da recepcionista da clínica", "O anúncio patrocinado no Instagram"], "w5:e-depr": ["Ela reduziu o lucro, mas nenhum dinheiro saiu", "Ela é uma receita escondida que precisa voltar ao caixa", "O governo devolve esse valor como crédito de imposto", "O equipamento ganhou valor com o passar do tempo"], "w5:e-pmp": ["O saldo de fornecedores cresce, e ele é subtraído", "O 365 do denominador aumenta e o saldo diminui", "O CPV anual diminui quando o prazo é maior", "As vendas aumentam quando o fornecedor dá mais prazo"], "w5:e-rio": ["Fluxo é o rio passando; NCG é o nível da banheira", "Fluxo é o nível da banheira; NCG é o rio passando", "São a mesma coisa vista por dois nomes diferentes", "Fluxo é a foto de um dia; NCG é o filme do mês"], "w5:e-base": ["Porque o estoque está registrado pelo custo", "Porque o CPV é sempre maior do que a receita", "Porque o fornecedor exige esse cálculo no contrato", "Por costume contábil, sem nenhum motivo prático"], "w5:e-mkt": ["Na DRE, como despesa com atração de pacientes", "No CPV, junto com o custo dos procedimentos", "Nos estoques, como material de divulgação", "Em fornecedores, como conta a pagar da agência"], "w5:e-365": ["Valor ÷ 365 dá o valor por dia; vezes os dias de espera, o preso", "O ano tem 365 dias úteis, por isso a conta usa dias de trabalho", "365 é a taxa de juros diária aplicada ao saldo em aberto", "A divisão converte o lucro contábil em caixa disponível"], "w5:e-conv": ["Porque o convênio demora mais para pagar", "Porque o ticket do convênio é sempre maior", "Porque o convênio paga mais imposto sobre a receita", "Porque o convênio consome mais CPV por atendimento"], "w5:e-capex": ["Não: o dinheiro sai, mas o custo entra aos poucos", "Sim: tudo o que sai do caixa vira despesa no mesmo mês", "Não aparece em lugar nenhum, porque é investimento", "Só aparece na NCG, como aumento do estoque"], "w5:e-ebitda": ["O que a operação rende antes de juros, impostos e depreciação", "O dinheiro que sobrou na conta bancária no fim do mês", "O lucro final que fica para os sócios depois de tudo", "O valor de mercado da empresa em caso de venda"], "w5:a-causa": ["O convênio passou a pagar mais rápido", "A NCG aumentou porque as vendas cresceram", "Ela comprou um equipamento novo à vista", "Ela pagou parte de um empréstimo no período"], "w5:a-dobrar": ["Apertar o caixa, porque a NCG cresce junto", "Melhorar o caixa na hora, porque entra mais dinheiro", "Não mudar nada, pois lucro e caixa são a mesma coisa", "Zerar a NCG, porque o fornecedor passa a financiar tudo"], "w5:a-comparar": ["O custo em reais com o retorno do uso do dinheiro", "Só a taxa percentual, que já mostra o custo real", "Apenas o prazo, escolhendo sempre o mais curto", "O preço da maquininha de cartão entre os bancos"], "w5:a-semjuros": ["Cobrar um sinal na marcação da cirurgia", "Antecipar os recebíveis do cartão de crédito", "Pegar uma linha de crédito de capital de giro", "Usar o limite do cheque especial por poucos dias"], "w5:a-conciliar": ["Cruzar os atendimentos da agenda com os valores recebidos", "Confiar em quem está há mais tempo na clínica", "Contar o caixa uma vez por mês, no fechamento", "Instalar câmeras na recepção e nunca conferir os números"], "w5:a-segrega": ["Uma pessoa sozinha não consegue esconder o furo", "Porque o processo fica mais barato para a clínica", "Porque o atendimento fica mais rápido para o paciente", "Porque dispensa qualquer outra conferência depois"], "w5:a-fonte": ["Gerar caixa na operação: receber antes, estocar menos", "Linha de crédito de capital de giro no banco", "Antecipação dos recebíveis do cartão de crédito", "Cheque especial, usado só em meses de agenda fraca"], "w5:a-mkt": ["Aperta: o marketing sai logo e a NCG cresce antes do retorno", "Melhora no mesmo mês, porque entram mais pacientes novos", "Não muda, porque marketing é só uma despesa da DRE", "Só muda o balanço, e o caixa fica igual"]};
 const PARETO = {"w1": "\n      <h2>Os 20% que explicam 80%</h2>\n      <ul>\n        <li>“Sem juros” com desconto à vista tem juros: é o desconto que você deixa de ganhar.</li>\n        <li>Compare a taxa do parcelamento com o que o seu dinheiro rende e com o que ele vale no caixa da clínica.</li>\n        <li>Equipamento só se paga se for usado. Payback = investimento total ÷ margem mensal.</li>\n      </ul>\n    ", "w2": "\n      <h2>Os 20% que explicam 80%</h2>\n      <ul>\n        <li>Custo fixo é o preço de abrir a porta: existe com a agenda cheia ou vazia.</li>\n        <li>Custo variável só aparece quando você atende, e parte dele cresce com a receita (cartão, impostos).</li>\n        <li>Custo fixo ÷ atendimentos = quanto cada paciente precisa “carregar”. Agenda vazia encarece todo mundo.</li>\n      </ul>\n    ", "w3": "\n      <h2>Os 20% que explicam 80%</h2>\n      <ul>\n        <li>Margem de contribuição = preço − custos variáveis. É o que cada atendimento entrega para pagar o fixo.</li>\n        <li>Ponto de equilíbrio = custo fixo ÷ margem. Abaixo dele, prejuízo; acima, cada atendimento vira lucro.</li>\n        <li>O mix decide: serviços com margens diferentes mudam a média e, com ela, o equilíbrio.</li>\n      </ul>\n    ", "w5": "\n      <h2>Os 20% que explicam 80%</h2>\n      <ul>\n        <li>Lucro não é caixa. Lucro é o placar; caixa é o dinheiro na conta.</li>\n        <li>A ponte entre os dois é a NCG: contas a receber + estoques − fornecedores.</li>\n        <li>Dinheiro preso = valor anual × prazo ÷ 365.</li>\n      </ul>\n    ", "w4": "\n      <h2>Os 20% que explicam 80%</h2>\n      <ul>\n        <li>O preço tem um piso (cobre os custos) e um teto (o que o mercado aceita). Entre os dois, você escolhe.</li>\n        <li>Impostos e taxa de cartão saem do preço: divida o custo por (1 − %), em vez de somar.</li>\n        <li>Convênio é tabela fixa: a pergunta é quanto cada horário deixa de margem, e não se o preço é bom.</li>\n      </ul>\n    ", "w6": "\n      <h2>Os 20% que explicam 80%</h2>\n      <ul>\n        <li>Lucro no mês não garante dinheiro na semana: projete o caixa semana a semana, 13 semanas à frente.</li>\n        <li>As entradas chegam com atraso e as saídas têm data fixa: o buraco nasce desse descasamento.</li>\n        <li>O que decide é o ponto mais baixo. Abaixo da reserva, aja antes, e não no dia.</li>\n      </ul>\n    "};
+PARETO.w7 = "\n      <h2>Os 20% que explicam 80%</h2>\n      <ul>\n        <li>Receita = horários × ocupação × ticket médio: quando ela muda, descubra qual galho mudou.</li>\n        <li>Agenda vazia e faltas são custo fixo sem receita: costumam ser o dinheiro mais barato de recuperar.</li>\n        <li>Acompanhe de 5 a 7 indicadores, com meta e média de 3 meses, sempre em par: um confere o outro.</li>\n      </ul>\n    ";
 /* ===================== registro do curso ===================== */
 const LEVELS = { 1: 'Lembrar', 2: 'Entender', 3: 'Calcular', 4: 'Analisar', 5: 'Criar' };
 const dots = n => '<span class="dots" aria-hidden="true">' + [1,2,3,4,5].map(i => '<i class="' + (i <= n ? 'on' : '') + '"></i>').join('') + '</span>';
@@ -2590,10 +2827,17 @@ const WEEKS = [
   { id:'w4', n:4, short:'S4', title:'Precificação', sub:'particular × convênio, piso e margem por hora', ready:true },
   { id:'w5', n:5, short:'S5', title:'Capital de giro', sub:'NCG, prazos, antecipação, controles', ready:true },
   { id:'w6', n:6, short:'S6', title:'Fluxo de caixa projetado', sub:'13 semanas, reserva e cenários', ready:true },
-  { id:'w7', n:7, short:'S7', title:'Indicadores da clínica', sub:'ticket médio, ocupação, faltas, conversão', ready:false },
-  { id:'w8', n:8, short:'S8', title:'Marketing e custo por paciente', sub:'quanto pagar para atrair um paciente', ready:false },
+  { id:'w7', n:7, short:'S7', title:'Indicadores da clínica', sub:'ticket médio, ocupação, faltas, conversão', ready:true },
+  { id:'w8', n:8, short:'S8', title:'Marketing e custo por paciente', sub:'quanto pagar por paciente e as regras do CFM', ready:false },
   { id:'w9', n:9, short:'S9', title:'Sociedade e retirada', sub:'pró-labore × lucros, divisão entre sócios', ready:false },
-  { id:'w10', n:10, short:'S10', title:'Impostos e regime tributário', sub:'qual regime faz sentido', ready:false }
+  { id:'w10', n:10, short:'S10', title:'Impostos e regime tributário', sub:'qual regime faz sentido', ready:false },
+  { id:'w11', n:11, short:'S11', title:'Convênios e glosas', sub:'contratos, tabela, glosa e prazo de repasse', ready:false },
+  { id:'w12', n:12, short:'S12', title:'Gestão de pessoas', sub:'contratar, remunerar, metas e rotinas', ready:false },
+  { id:'w13', n:13, short:'S13', title:'Processos e controles internos', sub:'caixa diário, antidesvio, separação de funções', ready:false },
+  { id:'w14', n:14, short:'S14', title:'Estratégia e posicionamento', sub:'diferenciação, nicho e expansão', ready:false },
+  { id:'w15', n:15, short:'S15', title:'Experiência do paciente', sub:'jornada, satisfação e reclamações', ready:false },
+  { id:'w16', n:16, short:'S16', title:'Jurídico e regulatório', sub:'vigilância sanitária, LGPD e contratos', ready:false },
+  { id:'w17', n:17, short:'S17', title:'Negociação', sub:'fornecedores, convênios e sócios', ready:false }
 ];
 const WBY = Object.fromEntries(WEEKS.map(w => [w.id, w]));
 const READY = WEEKS.filter(w => w.ready);
@@ -2651,7 +2895,7 @@ function sanitizeState(st){
   });
   Object.keys(st.days || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)){ const x = st.days[k] || {}; out.days[k] = { r:Math.round(clampN(x.r, 0, 1e6)), w:Math.round(clampN(x.w, 0, 1e6)) }; } });
   out.mastered = Math.round(clampN(st.mastered, 0, 1e6));
-  ['w2', 'w3', 'w4', 'w6'].forEach(k => { const o = cleanObj((st.sims || {})[k]); if (o){ out.sims[k] = o; out.simAts[k] = clampN((st.simAts || {})[k], 0, 8.64e15); } });
+  ['w2', 'w3', 'w4', 'w6', 'w7'].forEach(k => { const o = cleanObj((st.sims || {})[k]); if (o){ out.sims[k] = o; out.simAts[k] = clampN((st.simAts || {})[k], 0, 8.64e15); } });
   Object.keys(st.pre || {}).forEach(k => { if (WBY[k]){ const p = st.pre[k] || {}; out.pre[k] = { at:clampN(p.at, 0, 8.64e15), total:Math.round(clampN(p.total, 0, 50)), right:Math.round(clampN(p.right, 0, 50)), miss:(Array.isArray(p.miss) ? p.miss : []).slice(0, 12).map(x => stripTags(String(x)).slice(0, 60)) }; } });
   out.exams = (Array.isArray(st.exams) ? st.exams : []).slice(-30).map(e => ({ at:clampN(e.at, 0, 8.64e15), total:Math.round(clampN(e.total, 0, 100)), right:Math.round(clampN(e.right, 0, 100)), by:cleanObj(e.by) || {} }));
   const s = st.settings || {}; out.settings = { n:[5, 10, 15].includes(Number(s.n)) ? Number(s.n) : 10, focus:(s.focus === 'auto' || WBY[s.focus]) ? (s.focus || 'auto') : 'auto' };
@@ -2668,7 +2912,7 @@ function mergeState(a, b){
   });
   new Set(Object.keys(a.days).concat(Object.keys(b.days))).forEach(k => { const x = a.days[k] || { r:0, w:0 }, y = b.days[k] || { r:0, w:0 }; out.days[k] = { r:Math.max(x.r, y.r), w:Math.max(x.w, y.w) }; });
   out.mastered = Math.max(a.mastered, b.mastered);
-  ['w2', 'w3', 'w4', 'w6'].forEach(k => { const ta = a.simAts[k] || 0, tb = b.simAts[k] || 0; const s = (a.sims[k] && ta >= tb) ? a : (b.sims[k] ? b : a); if (s.sims[k]){ out.sims[k] = s.sims[k]; out.simAts[k] = s.simAts[k] || 0; } });
+  ['w2', 'w3', 'w4', 'w6', 'w7'].forEach(k => { const ta = a.simAts[k] || 0, tb = b.simAts[k] || 0; const s = (a.sims[k] && ta >= tb) ? a : (b.sims[k] ? b : a); if (s.sims[k]){ out.sims[k] = s.sims[k]; out.simAts[k] = s.simAts[k] || 0; } });
   Object.keys(WBY).forEach(k => { const x = a.pre[k], y = b.pre[k]; if (x || y) out.pre[k] = (x && (!y || x.at >= y.at)) ? x : y; });
   const seen = new Set(); out.exams = a.exams.concat(b.exams).filter(e => { if (seen.has(e.at)) return false; seen.add(e.at); return true; }).sort((p, q) => p.at - q.at).slice(-30);
   out.settings = (a.updatedAt >= b.updatedAt) ? a.settings : b.settings;
@@ -3296,6 +3540,56 @@ box6.addEventListener('click', e => {
 });
 
 return { show(){ fill6(); } };
+})();
+SIMS.w7 = (function(){
+
+const D7 = { Hd:400, A:360, F:36, Rt:60, h:120, R:67500, I:20, C:12, Vc:5000, mO:85, mF:8, mC:60 };
+const K7 = ['Hd', 'A', 'F', 'Rt', 'h', 'R', 'I', 'C', 'Vc', 'mO', 'mF', 'mC'];
+const box7 = document.querySelector('[data-simbox="w7"]');
+let d7 = null;
+function data7(){ const s = state.sims.w7, o = Object.assign({}, D7); if (s && typeof s === 'object') K7.forEach(k => { const x = Number(s[k]); if (isFinite(x) && x >= 0) o[k] = x; }); return o; }
+function save7(){ state.sims.w7 = Object.assign({}, d7); state.simAts.w7 = Date.now(); persist(); }
+function fill7(){ d7 = data7(); K7.forEach(k => { $('#k7' + k).value = ['R', 'Vc'].includes(k) ? f2(d7[k]) : f(d7[k], 2); }); calc7(); }
+const light = (v, meta, up, band) => !isFinite(v) ? 'muted' : (up ? (v >= meta ? 'ok' : (v >= meta - band ? 'amber' : 'bad')) : (v <= meta ? 'ok' : (v <= meta + band ? 'amber' : 'bad')));
+function calc7(){
+  const { Hd, A, F, Rt, h, R, I, C, Vc, mO, mF, mC } = d7;
+  const att = Math.max(0, A - F), occ = Hd > 0 ? att / Hd * 100 : NaN, fal = A > 0 ? F / A * 100 : NaN;
+  const tk = att > 0 ? R / att : NaN, paid = att - Rt, tkp = paid > 0 ? R / paid : NaN, rh = h > 0 ? R / h : NaN, conv = I > 0 ? C / I * 100 : NaN;
+  const pc = v => isFinite(v) ? f(v, 1) + '%' : '–', rs = v => isFinite(v) ? brl(v) : '–';
+  $('#k7kpi').innerHTML = MODS.w7.kpis([
+    { l:'Ocupação', v:pc(occ), meta:'meta ' + f(mO, 1) + '%', c:light(occ, mO, true, 10) },
+    { l:'Faltas', v:pc(fal), meta:'meta ≤ ' + f(mF, 1) + '%', c:light(fal, mF, false, 5) },
+    { l:'Conversão cirúrgica', v:pc(conv), meta:'meta ' + f(mC, 1) + '%', c:light(conv, mC, true, 10) },
+    { l:'Ticket por atendimento', v:rs(tk), c:'water' },
+    { l:'Ticket por pagante', v:rs(tkp), c:'water' },
+    { l:'Receita por hora', v:rs(rh), c:'water' }
+  ], 'Semáforo dos indicadores do mês', { note:'verde: na meta · amarelo: atenção · vermelho: agir' });
+  const gF = isFinite(tk) ? Math.max(0, F - mF / 100 * A) * tk : 0;
+  const gO = isFinite(tk) ? Math.max(0, mO / 100 * Hd - att) * tk : 0;
+  const gC = Math.max(0, mC / 100 * I - C) * Vc;
+  const mx = Math.max(gF, gO, gC);
+  $('#k7chart').innerHTML = mx > 0 ? IL.bars([{ l:'Faltas|na meta', v:gF, c:'amber', top:'R$ ' + f(gF / 1000, 1) + ' mil' }, { l:'Ocupação|na meta', v:gO, c:'water', top:'R$ ' + f(gO / 1000, 1) + ' mil' }, { l:'Conversão|na meta', v:gC, c:'ok', top:'R$ ' + f(gC / 1000, 1) + ' mil' }], 'Receita a mais por mês se cada indicador chegasse à meta', { title:'Receita a mais por mês, se chegasse à meta' }) : '<p>Todos os indicadores estão na meta: nada escondido por aqui.</p>';
+  $('#k7kv').innerHTML = '<dt>Atendimentos realizados</dt><dd>' + f(att, 0) + '</dd><dt>Atendimentos pagos</dt><dd>' + f(Math.max(0, paid), 0) + '</dd>' +
+    '<dt>Faltas na meta: horários recuperados</dt><dd>' + f(Math.max(0, F - mF / 100 * A), 1) + '</dd><dt>Ocupação na meta: atendimentos a mais</dt><dd>' + f(Math.max(0, mO / 100 * Hd - att), 1) + '</dd><dt>Conversão na meta: cirurgias a mais</dt><dd>' + f(Math.max(0, mC / 100 * I - C), 1) + '</dd>';
+  let ins = '';
+  if (A > Hd) ins += '<p><strong>Há mais agendados do que horários.</strong> Confira os números: encaixes contam como horários disponíveis.</p>';
+  if (Rt > att) ins += '<p><strong>Há mais retornos do que atendimentos.</strong> Confira os números.</p>';
+  if (mx > 0){
+    const best = [[gF, 'reduzir as faltas'], [gO, 'encher a agenda'], [gC, 'converter mais indicações em cirurgia']].sort((a, b) => b[0] - a[0])[0];
+    ins += '<p>A maior oportunidade do mês é <strong>' + best[1] + '</strong>: cerca de ' + brl(best[0]) + ' a mais por mês.</p>';
+    if (gF > 0 && gO > 0) ins += '<p>Não some faltas e ocupação: reduzir as faltas já sobe a ocupação.</p>';
+  }
+  if (isFinite(tk) && isFinite(tkp) && Rt > 0) ins += '<p>Os retornos sem cobrança baixam o ticket de ' + brl(tkp) + ' (por pagante) para ' + brl(tk) + ' (por atendimento).</p>';
+  ins += '<p class="src">Valores estimados com o ticket médio do mês. Na prática, parte dos horários recuperados vai para retornos.</p>';
+  $('#k7ins').innerHTML = ins;
+}
+box7.addEventListener('input', e => {
+  const id = e.target.id || ''; if (!id.startsWith('k7')) return;
+  const k = id.slice(2), x = parseNum(e.target.value);
+  d7[k] = isFinite(x) && x >= 0 ? x : 0; save7(); calc7();
+});
+
+return { show(){ fill7(); } };
 })();
 
 /* ===================== sessão ===================== */
