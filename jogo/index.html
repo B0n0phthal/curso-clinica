@@ -371,7 +371,8 @@ function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ cons
 function parseNum(s){
   s = String(s).trim().replace(/\s/g, '').replace(/^R\$/i, '').replace(/%$/, '').replace(/[−–]/g, '-');
   if (!s) return NaN;
-  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  if (/^-?\d{1,3}(,\d{3})+\.\d+$/.test(s)) s = s.replace(/,/g, '');
+  else if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
   else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
   return Number(s);
 }
@@ -799,7 +800,7 @@ const BANK = [
     return { q:'Qual é a depreciação mensal (linear)?', data:[['Valor do equipamento', brl(V)], ['Vida útil (ilustrativa)', y + ' anos']], ans:a, unit:'reais/mês', tol:Math.max(1, a * 0.005),
       g:[{ p:'Meses de vida útil: anos × 12', a:y * 12, u:'meses', tol:0 }, { p:'Valor ÷ meses', a:a }],
       hint:'Valor ÷ (anos × 12).', steps:[f2(V) + ' ÷ (' + y + ' × 12) = ' + brl(a) + ' por mês'],
-      why:'Isso vai para a DRE todo mês, mesmo sem sair dinheiro. A vida útil correta para a contabilidade, confirme com o contador.' };
+      why:'Isso vai para a DRE todo mês, mesmo sem sair dinheiro. Para a vida útil correta na contabilidade, confirme com o contador.' };
   }},
   { id:'g-upgrade', level:3, tags:['comparacao','payback'], type:'num', gen(){
     const d = pick([['Pacote de consultório 1', 57000, 'Pacote de consultório 2', 73500], ['Pacote de consultório 2', 73500, 'Pacote de consultório 3', 195000], ['Retinógrafo A, básico', 28000, 'Retinógrafo A, completo', 37000], ['Retinógrafo A, seminovo', 25000, 'Retinógrafo A, básico', 28000]]);
@@ -808,7 +809,7 @@ const BANK = [
       g:[{ p:'Diferença de preço', a:diff, u:'reais' }, { p:'Diferença ÷ margem extra por mês', a:a }],
       hint:'(Preço do mais caro − preço do mais simples) ÷ margem extra por mês.',
       steps:['Diferença: ' + f2(d[3]) + ' − ' + f2(d[1]) + ' = ' + brl(diff), f2(diff) + ' ÷ ' + f2(E) + ' = ' + f(a, 1) + ' meses'],
-      why:'Os pacotes podem ter itens diferentes. A margem extra é o quanto o mais caro gera a mais por mês: seja realista nela.' };
+      why:'As propostas podem ter itens diferentes. A margem extra é o quanto o mais caro gera a mais por mês: seja realista nela.' };
   }},
   { id:'g-oport', level:3, tags:['tempo'], type:'num', gen(){
     const V = pick([10000, 20000, 25000, 30000, 50000]), r = pick([0.8, 1, 1.2]), n = pick([3, 6, 12]), a = V * r / 100 * n;
@@ -965,6 +966,7 @@ const ILL = {}, GUIDE = {}, ALL = [], QBY = {};
   const TXT = {
     'w1:p-curto':{ why:'Por exemplo: R$ 440 a mais para adiar R$ 14.000 (metade de um pedido de R$ 28.000) por cerca de 2 semanas parecem pouco, mas dão perto de 7% ao mês.' },
     'w1:d-vw2':{ q:'Em um pedido de R$ 28.000, você paga R$ 440 a mais para parcelar em 2 vezes: metade (R$ 14.000) fica para daqui a cerca de 2 semanas. Isso é…' },
+    'w1:pb-uso':{ q:'Por que o payback depende tanto do uso do equipamento?' },
     'w1:d-regra2':{ why:'Por exemplo: uma lente de R$ 2.300 em 3x de R$ 775 custa cerca de 0,5% ao mês de acréscimo. Seu dinheiro rende mais do que isso.' }
   };
   Object.keys(TXT).forEach(id => { if (QBY[id]) Object.assign(QBY[id], TXT[id]); });
@@ -1004,7 +1006,7 @@ function sanitize(o){
   Object.keys(o.phases || {}).forEach(k => { if (!/^r\d:p\d$/.test(k)) return; const x = o.phases[k] || {}; s.phases[k] = { stars:Math.round(num(x.stars, 0, 3, 0)), plays:num(x.plays, 0, 1e6, 0) }; });
   Object.keys(o.boss || {}).forEach(k => { if (!RBY[k]) return; const x = o.boss[k] || {}; s.boss[k] = { won:!!x.won, tries:num(x.tries, 0, 1e6, 0), needHeal:!!x.needHeal, best:num(x.best, 0, 1e6, 0) }; });
   Object.keys(o.heal || {}).forEach(k => { if (!RBY[k] || !Array.isArray(o.heal[k])) return; s.heal[k] = o.heal[k].filter(h => h && QBY[h.id]).slice(0, 20).map(h => ({ id:h.id, inst:h.inst && typeof h.inst === 'object' ? JSON.parse(JSON.stringify(h.inst)) : null })); });
-  Object.keys(o.days || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) s.days[k] = { n:Math.round(num((o.days[k] || {}).n, 0, 1e6, 0)) }; });
+  Object.keys(o.days || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) s.days[k] = { n:Math.round(num((o.days[k] || {}).n, 0, 1e6, 0)), pat:!!(o.days[k] || {}).pat }; });
   s.settings.sound = !(o.settings && o.settings.sound === false);
   return s;
 }
@@ -1016,7 +1018,7 @@ function merge(a, b){
   new Set([...Object.keys(a.phases), ...Object.keys(b.phases)]).forEach(k => { const x = a.phases[k] || { stars:0, plays:0 }, y = b.phases[k] || { stars:0, plays:0 }; o.phases[k] = { stars:Math.max(x.stars, y.stars), plays:Math.max(x.plays, y.plays) }; });
   new Set([...Object.keys(a.boss), ...Object.keys(b.boss)]).forEach(k => { const x = a.boss[k] || {}, y = b.boss[k] || {}; const won = !!(x.won || y.won); o.boss[k] = { won, tries:Math.max(x.tries || 0, y.tries || 0), needHeal:won ? false : !!(x.needHeal || y.needHeal), best:Math.max(x.best || 0, y.best || 0) }; });
   o.heal = (a.updatedAt >= b.updatedAt ? a : b).heal;
-  new Set([...Object.keys(a.days), ...Object.keys(b.days)]).forEach(k => { o.days[k] = { n:Math.max((a.days[k] || {}).n || 0, (b.days[k] || {}).n || 0) }; });
+  new Set([...Object.keys(a.days), ...Object.keys(b.days)]).forEach(k => { o.days[k] = { n:Math.max((a.days[k] || {}).n || 0, (b.days[k] || {}).n || 0), pat:!!((a.days[k] || {}).pat || (b.days[k] || {}).pat) }; });
   o.settings = (a.updatedAt >= b.updatedAt ? a : b).settings; o.updatedAt = Math.max(a.updatedAt, b.updatedAt);
   return o;
 }
@@ -1043,20 +1045,24 @@ function streakInfo(){
 }
 
 /* ---------- revisão espaçada ---------- */
-function grade(q, res){
-  const sod = startOfDay(), it = st.items[q.id] || (st.items[q.id] = { b:0, due:0, r:0, w:0, last:0 });
-  it.last = Date.now();
+function grade(q, res, idk){
+  const sod = startOfDay(), now = Date.now(), it = st.items[q.id] || (st.items[q.id] = { b:0, due:0, r:0, w:0, last:0 });
+  const fresh = it.b > 0 && it.due > now;   // já estava em dia: repetir não rende tanto
+  it.last = now;
   if (res === 'crit'){ it.r++; it.b = Math.min(5, it.b + 1); it.due = sod + WAIT[it.b] * DAY; }
   else if (res === 'hint'){ it.r++; it.b = Math.max(1, it.b); it.due = sod + DAY; }
   else { it.w++; it.b = 0; it.due = sod + DAY; }
-  const k = dayKey(); st.days[k] = { n:dayN(k) + 1 };
-  const g = XP[res]; st.xp += g; st.rxp[q.rg] = (st.rxp[q.rg] || 0) + g;
+  let g = XP[res];
+  if (idk) g = 0;
+  else if (fresh && res !== 'wrong') g = 2;
+  if (!idk){ const k = dayKey(); st.days[k] = Object.assign({ pat:false }, st.days[k], { n:dayN(k) + 1 }); }
+  st.xp += g; st.rxp[q.rg] = (st.rxp[q.rg] || 0) + g;
   return g;
 }
 function regionStats(rid){
   const qs = ALL.filter(q => q.rg === rid), now = Date.now();
   let seen = 0, fresh = 0, due = 0;
-  qs.forEach(q => { const it = st.items[q.id]; if (!it) return; seen++; if (it.due > now) fresh++; else due++; });
+  qs.forEach(q => { const it = st.items[q.id]; if (!it) return; seen++; if (it.due > now && it.b > 0) fresh++; else if (it.due <= now) due++; });
   const forca = seen ? Math.round(fresh / seen * 100) : 0;
   const lvl = 1 + Math.floor((st.rxp[rid] || 0) / 150);
   return { total:qs.length, seen, due, forca, lvl, into:(st.rxp[rid] || 0) % 150 };
@@ -1217,7 +1223,7 @@ function renderMap(){
   let h = '<div class="mapgrid"><div><div class="lino-box">' + lino(c >= GOAL ? 'cheer' : 'happy') + '<div class="bubble">' + linoMsg() + '</div></div>';
   h += '<div class="card"><div class="daily">' + ringSvg(c) + '<div class="txt"><strong>' + (c >= GOAL ? 'Meta de hoje cumprida' : 'Meta do dia: ' + GOAL + ' respostas') + '</strong><span>' + (s.n ? pl(s.n, 'dia seguido', 'dias seguidos') + '. ' : '') + fz + '</span></div></div>' +
     '<div class="row"><button class="btn ' + (due ? 'gold' : 'ghost') + '" data-act="patrol"' + (canPatrol ? '' : ' disabled') + '>' + svgI('shield', '', '0 0 24 24').replace('<svg ', '<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2" ') + 'Patrulha diária' + (due ? ' (' + due + ')' : '') + '</button></div>' +
-    '<p class="msg">' + (canPatrol ? (due ? 'Revisões vencidas de todas as regiões, em 3 minutos.' : 'Nada vencido. A Patrulha vira um reforço das perguntas mais fracas.') : 'Libera depois da primeira fase.') + '</p></div></div><div>';
+    '<p class="msg">' + (canPatrol ? (due ? 'Revisões vencidas de todas as regiões, em 3 minutos.' : 'Nada vencido. A Patrulha vira um reforço das perguntas mais fracas.') : 'Libera depois de você responder 3 perguntas.') + '</p></div></div><div>';
   REGIONS.forEach((r, i) => { h += r.ready ? regionHtml(r, i) : lockedRegionHtml(r, i); });
   h += '<div class="fog"><h2>Terras em névoa</h2><p style="margin:0">10 regiões em construção: marketing, sociedade, impostos, convênios, pessoas, processos, estratégia, experiência do paciente, jurídico e negociação.</p></div>';
   h += '</div></div>';
@@ -1346,7 +1352,7 @@ function startBoss(rid){
   if (b.needHeal) return startHeal(rid);
   S = { mode:'boss', r:rid, title:RBY[rid].boss, hp:BOSS.hp, hearts:BOSS.hearts, k:0, used:new Set(), list:[], i:0, log:[], xp:0, missed:[], taunt:pick(TAUNT.start) };
   S.list.push(nextBossItem());
-  st.boss[rid] = Object.assign({ won:false, tries:0, needHeal:false, best:0 }, b); st.boss[rid].tries++; save();
+  st.boss[rid] = Object.assign({ won:false, tries:0, needHeal:false, best:0 }, b); save();
   openPlay();
 }
 function clearFx(){ $$('.confetti').forEach(c => c.remove()); }
@@ -1411,7 +1417,7 @@ function check(idk){
   }
   S.answered = true;
   const res = ok ? (S.hinted ? 'hint' : 'crit') : 'wrong';
-  const gain = grade(q, res); S.xp += gain;
+  const gain = grade(q, res, !!idk); S.xp += gain;
   S.log.push({ id:q.id, res });
   if (q.type === 'mc') $$('.opt').forEach((b, kk) => { b.disabled = true; if (it.order[kk] === q.a) b.classList.add('right'); else if (kk === S.sel) b.classList.add('wrong'); });
   else { const a = $('#ans'); if (a) a.readOnly = true; }
@@ -1490,15 +1496,21 @@ function resultScreen(o){
 function finish(){
   const crit = S.log.filter(l => l.res === 'crit').length, right = S.log.filter(l => l.res !== 'wrong').length, tot = S.log.length;
   if (S.mode === 'phase'){
-    const ratio = crit / tot, stars = ratio >= .9 ? 3 : (ratio >= .6 ? 2 : 1), key = S.r + ':p' + S.n, prev = st.phases[key] || { stars:0, plays:0 };
-    const coins = stars * 5; st.coins += coins; st.xp += XP.phase; st.rxp[S.r] = (st.rxp[S.r] || 0) + XP.phase; S.xp += XP.phase;
+    const ratio = crit / tot, key = S.r + ':p' + S.n, prev = st.phases[key] || { stars:0, plays:0 };
+    const passed = right / tot >= .6, stars = !passed ? 0 : (ratio >= .9 ? 3 : (ratio >= .6 ? 2 : 1));
+    if (!passed){
+      st.phases[key] = { stars:prev.stars, plays:prev.plays + 1 }; save(); SFX.bad();
+      resultScreen({ title:'Quase lá!', mood:'sad', stars:0, coins:0, acc:right + '/' + tot, text:'Para concluir a fase, acerte pelo menos ' + Math.ceil(tot * .6) + ' de ' + tot + '. Tente de novo: as perguntas mudam e a dica é grátis.', btn:'Voltar ao mapa' });
+      return;
+    }
+    const first = !prev.stars, coins = Math.max(0, stars - prev.stars) * 5, nextTxt = S.n < 4 ? 'A fase ' + (S.n + 1) + ' foi liberada.' : 'O chefe do Vale foi liberado!';
+    st.coins += coins; if (first){ st.xp += XP.phase; st.rxp[S.r] = (st.rxp[S.r] || 0) + XP.phase; S.xp += XP.phase; }
     st.phases[key] = { stars:Math.max(prev.stars, stars), plays:prev.plays + 1 }; save();
-    const first = !prev.stars, nextTxt = S.n < 4 ? 'A fase ' + (S.n + 1) + ' foi liberada.' : 'O chefe do Vale foi liberado!';
     SFX.win(); confetti();
-    resultScreen({ title:'Fase concluída!', stars, coins, acc:right + '/' + tot, text:(first ? nextTxt + ' ' : '') + (stars === 3 ? 'Tudo sem ajuda: olho de lince!' : 'Três estrelas = todas certas sem dica. Pode repetir a fase quando quiser.'), btn:'Voltar ao mapa' });
+    resultScreen({ title:'Fase concluída!', stars, coins, acc:right + '/' + tot, text:(first ? nextTxt + ' ' : '') + (stars === 3 ? 'Tudo sem ajuda: olho de lince!' : 'Três estrelas = todas certas sem dica. Pode repetir a fase quando quiser.') + (!first ? ' Moedas só entram quando você ganha estrelas novas.' : ''), btn:'Voltar ao mapa' });
   } else if (S.mode === 'patrol'){
-    const coins = 5; st.coins += coins; save(); SFX.win();
-    resultScreen({ title:'Patrulha feita!', coins, acc:right + '/' + tot, text:(S.nDue ? pl(S.nDue, 'revisão vencida foi recuperada', 'revisões vencidas foram recuperadas') + '. ' : '') + 'Os atributos ficam fortes quando você revisa na data certa.', btn:'Voltar ao mapa' });
+    const k = dayKey(), dd = st.days[k] || (st.days[k] = { n:0, pat:false }), coins = dd.pat ? 0 : 5; dd.pat = true; st.coins += coins; save(); SFX.win();
+    resultScreen({ title:'Patrulha feita!', coins, acc:right + '/' + tot, text:(S.nDue ? pl(S.nDue, 'revisão vencida foi recuperada', 'revisões vencidas foram recuperadas') + '. ' : '') + 'Os atributos ficam fortes quando você revisa na data certa.' + (coins ? '' : ' Moedas da Patrulha: 1 vez por dia.'), btn:'Voltar ao mapa' });
   } else if (S.mode === 'heal'){
     st.boss[S.r] = Object.assign(st.boss[S.r] || {}, { needHeal:false }); st.heal[S.r] = []; save(); SFX.win();
     resultScreen({ title:'Curado!', coins:0, acc:right + '/' + tot, text:'Você refez os erros da última luta. Agora está pronto para enfrentar o chefe de novo.', btn:'Voltar ao mapa',
@@ -1509,15 +1521,15 @@ function finishBoss(won){
   const r = RBY[S.r], b = st.boss[S.r], hits = S.log.filter(l => l.res !== 'wrong').length;
   if (won){
     const before = regionStats(S.r).lvl;
-    st.coins += 50; st.xp += XP.boss; st.rxp[S.r] = (st.rxp[S.r] || 0) + XP.boss; S.xp += XP.boss;
-    const first = !b.won; b.won = true; b.needHeal = false; b.best = Math.max(b.best || 0, S.hearts); st.heal[S.r] = []; save();
+    const first = !b.won, bc = first ? 50 : 10, bx = first ? XP.boss : 10;
+    st.coins += bc; st.xp += bx; st.rxp[S.r] = (st.rxp[S.r] || 0) + bx; S.xp += bx; b.tries = (b.tries || 0) + 1; b.won = true; b.needHeal = false; b.best = Math.max(b.best || 0, S.hearts); st.heal[S.r] = []; save();
     const after = regionStats(S.r).lvl;
     SFX.win(); confetti();
-    resultScreen({ title:'Chefe derrotado!', art:bossArt('big', 'hurt').replace('class="bossart big"', 'class="bossart big" style="width:150px;height:150px;opacity:.85;transform:rotate(14deg)"'), coins:50, acc:S.hearts + '/5', accL:'corações sobrando',
+    resultScreen({ title:'Chefe derrotado!', art:bossArt('big', 'hurt').replace('class="bossart big"', 'class="bossart big" style="width:150px;height:150px;opacity:.85;transform:rotate(14deg)"'), coins:bc, acc:S.hearts + '/5', accL:'corações sobrando',
       text:(first ? 'Você conquistou o <strong>' + escA(r.name) + '</strong>! ' : 'Vitória de novo! ') + 'Lição do chefe: “sem juros” com desconto à vista tem juros. Compare sempre a taxa do parcelamento com o que o seu dinheiro rende.',
       extra:(after > before ? '<div class="levelup">' + escA(r.attr) + ' subiu para o nível ' + after + '!</div>' : '') + (first ? '<div class="levelup">A próxima região, ' + escA(RBY.r2.name) + ', chega na Parte B.</div>' : ''), btn:'Voltar ao mapa' });
   } else {
-    b.needHeal = true; st.heal[S.r] = S.missed.slice(0, 20); save();
+    b.needHeal = true; b.tries = (b.tries || 0) + 1; st.heal[S.r] = S.missed.slice(0, 20); save();
     resultScreen({ title:'O chefe venceu desta vez', mood:'sad', coins:0, acc:hits + '', accL:'ataques acertados',
       text:'Você tirou ' + (BOSS.hp - Math.max(0, S.hp)) + ' de ' + BOSS.hp + ' de vida dele. Antes da revanche, faça o <strong>treino de cura</strong>: refazer as ' + pl(S.missed.length, 'pergunta', 'perguntas') + ' que você errou, com os mesmos números e sem perder corações.',
       btn:'Voltar ao mapa', btn2:'<div class="row"><button class="btn gold" data-act="heal" data-r="' + S.r + '">Treino de cura agora</button></div>' });
