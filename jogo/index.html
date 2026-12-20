@@ -961,7 +961,15 @@ const ILL = {}, GUIDE = {}, ALL = [], QBY = {};
     ALL.push(q); QBY[q.id] = q;
   });
   Object.assign(ILL, M.ILL);
+  /* ajustes do jogo: textos que no curso dependem de dados ou desenhos que o jogador não vê aqui */
+  const TXT = {
+    'w1:p-curto':{ why:'Por exemplo: R$ 440 a mais para adiar R$ 14.000 (metade de um pedido de R$ 28.000) por cerca de 2 semanas parecem pouco, mas dão perto de 7% ao mês.' },
+    'w1:d-vw2':{ q:'Em um pedido de R$ 28.000, você paga R$ 440 a mais para parcelar em 2 vezes: metade (R$ 14.000) fica para daqui a cerca de 2 semanas. Isso é…' },
+    'w1:d-regra2':{ why:'Por exemplo: uma lente de R$ 2.300 em 3x de R$ 775 custa cerca de 0,5% ao mês de acréscimo. Seu dinheiro rende mais do que isso.' }
+  };
+  Object.keys(TXT).forEach(id => { if (QBY[id]) Object.assign(QBY[id], TXT[id]); });
 })();
+const HINT = { 'w1:f-price':'Pense num carnê de loja: o valor que chega em cada boleto muda de mês para mês?' };
 
 /* ---------- mundo ---------- */
 const REGIONS = [
@@ -1374,7 +1382,8 @@ function renderQ(){
 function hintText(it){
   const g = GUIDE[it.q.id];
   if (it.inst && it.inst.hint) return it.inst.hint;
-  if (g && g.steps && g.steps.length) return g.steps.slice(0, 2).join(' ');
+  if (HINT[it.q.id]) return HINT[it.q.id];
+  if (g && g.steps && g.steps.length) return g.steps[0];
   return 'Releia a pergunta e elimine as alternativas que você tem certeza de que estão erradas.';
 }
 function showHint(){
