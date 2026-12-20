@@ -2,7 +2,7 @@
    Estratégia: o app abre sempre do que está guardado no aparelho (cache primeiro),
    sem esperar a rede. Versões novas chegam quando este arquivo muda: o navegador
    baixa tudo em segundo plano e o app avisa "Versão nova pronta". */
-const VERSION = 'v7-2026-12-20';
+const VERSION = 'v8-2026-12-20';
 const CACHE = 'curso-clinica-' + VERSION;
 const CORE = ['./index.html', './manifest.webmanifest', './icon-chama-180.png', './icon-chama-512.png'];
 const MARK = 'curso-clinica-app';
@@ -49,6 +49,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.includes('/jogo/')) return; // o jogo tem o próprio modo offline
   const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname);
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
