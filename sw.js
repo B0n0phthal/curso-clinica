@@ -2,7 +2,7 @@
    Estratégia: o app abre sempre do que está guardado no aparelho (cache primeiro),
    sem esperar a rede. Versões novas chegam quando este arquivo muda: o navegador
    baixa tudo em segundo plano e o app avisa "Versão nova pronta". */
-const VERSION = 'v6-2026-12-19';
+const VERSION = 'v7-2026-12-20';
 const CACHE = 'curso-clinica-' + VERSION;
 const CORE = ['./index.html', './manifest.webmanifest', './icon-chama-180.png', './icon-chama-512.png'];
 const MARK = 'curso-clinica-app';

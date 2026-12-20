@@ -446,6 +446,32 @@ header.top .wrap{align-items:center}
 .offwait{color:var(--amber)}
 .updbar{position:fixed;z-index:30;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));margin:0 auto;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700}
 .updbar .btn{width:auto;background:var(--bg);color:var(--ink)}
+
+/* ===== Parte 1: hábito diário ===== */
+.hero .hero-top{display:flex;align-items:center;gap:16px;margin:0 0 4px}
+.ring{width:76px;height:76px;flex:0 0 auto}
+.ring-bg{fill:none;stroke:currentColor;opacity:.2;stroke-width:8}
+.ring-fg{fill:none;stroke:var(--amber);stroke-width:8;stroke-linecap:round}
+.ring-fg.done{stroke:var(--ok)}
+.ring-t{font-family:var(--display);font-weight:800;font-size:17px;fill:currentColor}
+.ring-t.big{font-size:28px}
+.streak{display:flex;align-items:center;gap:8px;min-width:0}
+.flame{width:36px;height:36px;flex:0 0 auto;fill:var(--amber)}
+.flame.off{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.55}
+.streak .sl{margin:0;font-size:17px;line-height:1.2}
+.streak .sl strong{font-family:var(--display);font-size:32px;font-weight:800;margin-right:4px}
+.streak .ss{margin:2px 0 0;font-size:14px;opacity:.85}
+.hero .fz{font-size:14px;opacity:.85;margin:6px 0 14px}
+.hero h3{margin-top:2px}
+.hero .method{font-size:14px;opacity:.85;margin:10px 0 0}
+.hojemore{margin-top:16px}
+.hojemore > .cardbody > .panel{margin:12px 0 0}
+.schednote{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:15px}
+.schednote.ok{background:var(--ok-soft)}
+.schednote.mid{background:var(--amber-soft)}
+.accnote{font-size:14px;color:var(--muted);margin:0 0 8px}
+.sumstreak{display:flex;align-items:center;gap:8px;font-weight:700;margin:14px 0 4px}
+.sumstreak svg{width:26px;height:26px;flex:0 0 auto;fill:var(--amber)}
 </style>
 </head>
 <body>
@@ -2882,7 +2908,7 @@ const clampN = (v, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi,
 const stripTags = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : v;
 function cleanInst(o){ return Array.isArray(o) ? o.map(cleanInst) : (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, cleanInst(v)])) : stripTags(o)); }
 function cleanObj(x){ if (!x || typeof x !== 'object') return null; try { const s = JSON.stringify(x); if (s.length > 20000) return null; return cleanInst(JSON.parse(s)); } catch (e) { return null; } }
-function blankState(){ return { v:2, items:{}, days:{}, mastered:0, sims:{}, simAts:{}, pre:{}, exams:[], settings:{ n:10, focus:'auto' }, updatedAt:0 }; }
+function blankState(){ return { v:2, items:{}, days:{}, mastered:0, sims:{}, simAts:{}, pre:{}, exams:[], settings:{ p1:1, n:5, focus:'auto' }, updatedAt:0 }; }
 function newItem(){ return { b:0, due:0, r:0, w:0, mode:'learn', stage:0, n:0, inst:null, last:0 }; }
 function sanitizeState(st){
   const out = blankState(); if (!st || typeof st !== 'object') return out;
@@ -2893,12 +2919,12 @@ function sanitizeState(st){
     if (it.mode === 'fix' && it.stage < 1) it.stage = 1;
     out.items[id] = it;
   });
-  Object.keys(st.days || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)){ const x = st.days[k] || {}; out.days[k] = { r:Math.round(clampN(x.r, 0, 1e6)), w:Math.round(clampN(x.w, 0, 1e6)) }; } });
+  Object.keys(st.days || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)){ const x = st.days[k] || {}; out.days[k] = { r:Math.round(clampN(x.r, 0, 1e6)), w:Math.round(clampN(x.w, 0, 1e6)), p:Math.round(clampN(x.p, 0, 1e6)) }; } });
   out.mastered = Math.round(clampN(st.mastered, 0, 1e6));
   ['w2', 'w3', 'w4', 'w6', 'w7'].forEach(k => { const o = cleanObj((st.sims || {})[k]); if (o){ out.sims[k] = o; out.simAts[k] = clampN((st.simAts || {})[k], 0, 8.64e15); } });
   Object.keys(st.pre || {}).forEach(k => { if (WBY[k]){ const p = st.pre[k] || {}; out.pre[k] = { at:clampN(p.at, 0, 8.64e15), total:Math.round(clampN(p.total, 0, 50)), right:Math.round(clampN(p.right, 0, 50)), miss:(Array.isArray(p.miss) ? p.miss : []).slice(0, 12).map(x => stripTags(String(x)).slice(0, 60)) }; } });
   out.exams = (Array.isArray(st.exams) ? st.exams : []).slice(-30).map(e => ({ at:clampN(e.at, 0, 8.64e15), total:Math.round(clampN(e.total, 0, 100)), right:Math.round(clampN(e.right, 0, 100)), by:cleanObj(e.by) || {} }));
-  const s = st.settings || {}; out.settings = { n:[5, 10, 15].includes(Number(s.n)) ? Number(s.n) : 10, focus:(s.focus === 'auto' || WBY[s.focus]) ? (s.focus || 'auto') : 'auto' };
+  const s = st.settings || {}; out.settings = { p1:s.p1 ? 1 : 0, n:[5, 10, 15].includes(Number(s.n)) ? Number(s.n) : 5, focus:(s.focus === 'auto' || WBY[s.focus]) ? (s.focus || 'auto') : 'auto' };
   out.updatedAt = clampN(st.updatedAt, 0, 8.64e15);
   return out;
 }
@@ -2910,7 +2936,7 @@ function mergeState(a, b){
     const hx = x.r + x.w, hy = y.r + y.w;
     out.items[id] = Object.assign({}, hx !== hy ? (hx > hy ? x : y) : (x.last >= y.last ? x : y));
   });
-  new Set(Object.keys(a.days).concat(Object.keys(b.days))).forEach(k => { const x = a.days[k] || { r:0, w:0 }, y = b.days[k] || { r:0, w:0 }; out.days[k] = { r:Math.max(x.r, y.r), w:Math.max(x.w, y.w) }; });
+  new Set(Object.keys(a.days).concat(Object.keys(b.days))).forEach(k => { const x = a.days[k] || { r:0, w:0 }, y = b.days[k] || { r:0, w:0 }; out.days[k] = { r:Math.max(x.r, y.r), w:Math.max(x.w, y.w), p:Math.max(x.p || 0, y.p || 0) }; });
   out.mastered = Math.max(a.mastered, b.mastered);
   ['w2', 'w3', 'w4', 'w6', 'w7'].forEach(k => { const ta = a.simAts[k] || 0, tb = b.simAts[k] || 0; const s = (a.sims[k] && ta >= tb) ? a : (b.sims[k] ? b : a); if (s.sims[k]){ out.sims[k] = s.sims[k]; out.simAts[k] = s.simAts[k] || 0; } });
   Object.keys(WBY).forEach(k => { const x = a.pre[k], y = b.pre[k]; if (x || y) out.pre[k] = (x && (!y || x.at >= y.at)) ? x : y; });
@@ -2951,7 +2977,7 @@ async function initRemote(){
 const WAIT = { 1:1, 2:3, 3:7, 4:14, 5:30 };       // caixas de Leitner (dias)
 const FIX_WAIT = { 2:3, 3:7 };                    // caderno de erros: 1, 3 e 7 dias
 function it_(q){ return state.items[q.id]; }
-function dayStat(result){ const k = dayKey(), d = state.days[k] || { r:0, w:0 }; if (result === 'right') d.r++; else if (result === 'wrong') d.w++; state.days[k] = d; }
+function dayStat(result){ const k = dayKey(), d = state.days[k] || { r:0, w:0 }; if (result === 'right') d.r++; else if (result === 'wrong') d.w++; else if (result === 'partial') d.p = (d.p || 0) + 1; state.days[k] = d; }
 /* Uma única regra por questão. Errou: entra no caderno (mesma questão, 1, 3 e 7 dias) e sai da fila normal até ser dominada. */
 function applyResult(q, result, inst){
   const sod = startOfDay(), now = Date.now();
@@ -2960,7 +2986,7 @@ function applyResult(q, result, inst){
   if (it.mode === 'fix'){
     if (result === 'right'){
       it.r++;
-      if (it.stage >= 3){ it.mode = 'learn'; it.stage = 0; it.inst = null; it.b = 4; it.due = sod + WAIT[4] * DAY; state.mastered++; mastered = true; }
+      if (it.stage >= 3){ it.mode = 'learn'; it.stage = 0; it.inst = null; it.b = 4; it.due = sod + WAIT[4] * DAY; if (q.type !== 'free'){ state.mastered++; mastered = true; } }
       else { it.stage++; it.due = sod + FIX_WAIT[it.stage] * DAY; }
     } else if (result === 'partial'){ it.due = sod + DAY; }
     else { it.w++; it.n++; it.stage = 1; it.due = sod + DAY; }
@@ -2972,18 +2998,12 @@ function applyResult(q, result, inst){
   dayStat(result);
   return { mastered };
 }
-function streak(){
-  let n = 0; const d = new Date();
-  if (!state.days[dayKey(d)]) d.setDate(d.getDate() - 1);
-  while (state.days[dayKey(d)]){ n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
 
 /* ===================== estatísticas e plano ===================== */
 function weekStat(wk){
-  const qs = ALL.filter(q => q.wk === wk); let seen = 0, solid = 0, fix = 0;
-  qs.forEach(q => { const it = it_(q); if (it){ seen++; if (it.mode === 'fix') fix++; else if ((it.b || 0) >= 2) solid++; } });
-  const total = qs.length, seenPct = total ? seen / total : 0, solidPct = seen ? solid / seen : 0;
+  const qs = ALL.filter(q => q.wk === wk); let seen = 0, seenA = 0, solid = 0, fix = 0;
+  qs.forEach(q => { const it = it_(q); if (it){ seen++; if (q.type !== 'free') seenA++; if (it.mode === 'fix') fix++; else if ((it.b || 0) >= 2 && q.type !== 'free') solid++; } });
+  const total = qs.length, seenPct = total ? seen / total : 0, solidPct = seenA ? solid / seenA : 0;
   return { total, seen, solid, fix, seenPct, solidPct, passed:total > 0 && seenPct >= 0.8 && solidPct >= 0.7 };
 }
 function focusWeek(){
@@ -3030,7 +3050,7 @@ function buildToday(n){
   const now = Date.now();
   const fix = dueFix(now).slice(0, 4);
   const due = interleaveBy(dueLearn(now), q => q.wk).slice(0, Math.max(0, Math.min(6, n - fix.length)));
-  const room = Math.max(0, n - fix.length - due.length), want = Math.min(n >= 15 ? 8 : (n >= 10 ? 6 : 4), room);
+  const room = Math.max(0, n - fix.length - due.length), want = Math.min(n >= 15 ? 10 : (n >= 10 ? 8 : n), room);
   const fw = focusWeek(), neu = want ? pickNew(fw.id, want) : [];
   return { fix, due, neu, total:fix.length + due.length + neu.length, fw };
 }
@@ -3823,7 +3843,7 @@ function renderQ(){
   } else {
     body = '<p class="qtext">' + q.q + '</p><label for="free" style="font-weight:700;display:block;margin-bottom:6px">Escreva antes de ver a resposta</label><textarea id="free" placeholder="Com suas palavras…"></textarea><div class="row"><button class="btn" data-act="reveal">Ver resposta modelo</button></div>';
   }
-  $('#trainBody').innerHTML = '<p class="sessinfo">' + sessLabel() + ' · pergunta ' + (S.i + 1) + ' de ' + S.list.length + '</p>' + barHtml() + '<div class="qcard">' + meta + body + '<div id="fb" aria-live="polite"></div></div>' +
+  $('#trainBody').innerHTML = '<p class="sessinfo">' + sessLabel() + ' · ' + qCounter() + '</p>' + barHtml() + '<div class="qcard">' + meta + body + '<div id="fb" aria-live="polite"></div></div>' +
     '<div class="row"><button class="btn ghost small" data-act="quit">Encerrar sessão</button></div>';
   splitQ();
   calcNewQuestion();
@@ -3842,7 +3862,7 @@ function schedNote(si){
   if (it.mode === 'fix') return 'Caderno de erros: acertou. Reaparece em ' + pl(d, 'dia', 'dias') + (si.q.gen ? ', idêntica' : '') + '. ' + (4 - it.stage === 1 ? 'Falta 1 acerto espaçado para dominar.' : 'Faltam ' + (4 - it.stage) + ' acertos espaçados para dominar.');
   return 'Volta em ' + pl(d, 'dia', 'dias') + '.';
 }
-function nextBtn(){ const si = S.list[S.i], n = schedNote(si); return (n ? '<p class="errnote">' + n + '</p>' : '') + '<div class="row"><button class="btn" data-act="next">' + (S.i + 1 < S.list.length ? 'Próxima' : 'Ver resultado') + '</button></div>'; }
+function nextBtn(){ const si = S.list[S.i], n = schedNote(si); return (n ? '<p class="' + noteCls(si) + '">' + n + '</p>' : '') + '<div class="row"><button class="btn" data-act="next">' + (S.i + 1 < S.list.length ? 'Próxima' : 'Ver resultado') + '</button></div>'; }
 function closeItem(si, result){
   si.result = result;
   if (si.kind === 'graded' || si.kind === 'exam'){ const r = applyResult(si.q, result, si.inst); si.mastered = r.mastered; persist(); }
@@ -3894,9 +3914,10 @@ function onCheck(){
   const val = parseNum($('#ans').value);
   if (!isFinite(val)){ $('#ansErr').textContent = 'Digite um número. Exemplo: 1.383,95 ou 18,5'; return; }
   const x = si.inst, tol = x.tol != null ? x.tol : Math.max(0.5, Math.abs(x.ans) * 0.015);
-  const ok = Math.abs(val - x.ans) <= tol;
+  const m = numMatch(val, x.ans, tol, x.unit), ok = m.ok;
   closeItem(si, ok ? (si.hinted ? 'partial' : 'right') : 'wrong');
   showNumFeedback(si, ok, val, false);
+  if (m.note){ const fb = document.querySelector('#fb .fb'); if (fb) fb.insertAdjacentHTML('afterbegin', '<p class="accnote">' + escA(m.note) + '</p>'); }
 }
 const guided = si => !!si.guidedNum && !si.result;
 function startSteps(){
@@ -3925,7 +3946,7 @@ function renderSteps(){
 function gCheck(){
   const si = S.list[S.i], st = si.inst.g[si.gi], v = parseNum($('#gans').value);
   if (!isFinite(v)){ $('#gErr').textContent = 'Digite um número. Exemplo: 12,5'; return; }
-  si.gres.push({ ok:Math.abs(v - st.a) <= stepTol(st), v }); advStep();
+  si.gres.push({ ok:numMatch(v, st.a, stepTol(st), st.u == null ? si.inst.unit : st.u).ok, v }); advStep();
 }
 function gShow(){ const si = S.list[S.i]; si.gres.push({ ok:false, shown:true }); advStep(); }
 function advStep(){
@@ -3973,8 +3994,8 @@ function renderSummary(){
   $('#trainBody').innerHTML = '<div class="summary"><h2 id="h-sessao" tabindex="-1">' + (S.mode === 'exam' ? 'Prova concluída' : (S.mode === 'pre' ? 'Pré-teste concluído' : 'Sessão concluída')) + '</h2><p class="score">' + right + ' de ' + total + '</p><p>' + (part ? part + ' com ajuda. ' : '') + msg + '</p>' + prac + extra +
     (ent && S.mode !== 'pre' ? '<p>' + pl(ent, 'questão entrou', 'questões entraram') + ' no caderno de erros e ' + (ent === 1 ? 'volta' : 'voltam') + ' amanhã.</p>' : '') +
     (nd ? '<p class="foot">Próxima revisão: ' + nd.text + ' (' + pl(nd.cnt, 'pergunta', 'perguntas') + ').</p>' : '') +
-    '<div class="row"><button class="btn" data-act="home">Voltar ao início</button></div>' +
-    (S.mode === 'today' || S.mode === 'extra' ? '<div class="row"><button class="btn ghost" data-act="more">Mais uma sessão</button></div>' : '') + '</div>';
+    (S.mode !== 'pre' ? sumStreak() : '') + '<div class="row"><button class="btn" data-act="home">Voltar ao início</button></div>' +
+    (S.mode === 'today' || S.mode === 'extra' ? '<div class="row"><button class="btn ghost" data-act="more">+1 rodada (cerca de 3 min)</button></div>' : '') + '</div>';
   window.scrollTo(0, 0); focusHead('sessao');
 }
 
@@ -4002,21 +4023,84 @@ function stashSims(){ const host = $('#simhost'); document.querySelectorAll('[da
 
 /* ===================== Hoje ===================== */
 function weekBar(st){ return '<div class="pbar" role="img" aria-label="Vistas ' + Math.round(st.seenPct * 100) + '%, firmes ' + Math.round(st.solidPct * 100) + '%"><i class="seen" style="width:' + Math.round(st.seenPct * 100) + '%"></i><i class="solid" style="width:' + Math.round(st.seenPct * st.solidPct * 100) + '%"></i></div>'; }
+
+/* ===================== Parte 1: hábito diário ===================== */
+const GOAL = 5, P1_DAY = '2026-12-20';
+const FLAME = '<path d="M12 2c1 3 4.6 4.6 4.6 9.2A4.6 4.6 0 0 1 7.4 11.2c0-2 1-3.1 1.6-4.3.6 1.6 1.4 2.1 2 2.3-.5-2.7-.4-4.9 1-7.2z"/>';
+function dayCount(k){ const d = state.days[k]; return d ? (d.r || 0) + (d.w || 0) + (d.p || 0) : 0; }
+function dayDone(k){ const c = dayCount(k); return k < P1_DAY ? c > 0 : c >= GOAL; }
+function mondayKey(d){ const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dayKey(x); }
+/* Sequência com protetor: 1 dia de folga por semana (segunda a domingo), desde que o dia anterior tenha contado. */
+function streakInfo(){
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const d = new Date(today), todayDone = dayDone(dayKey(d));
+  if (!todayDone) d.setDate(d.getDate() - 1);
+  let n = 0, guard = 0; const used = {};
+  while (guard++ < 4000){
+    const k = dayKey(d);
+    if (dayDone(k)){ n++; d.setDate(d.getDate() - 1); continue; }
+    const wk = mondayKey(d), prev = new Date(d); prev.setDate(prev.getDate() - 1);
+    if (!used[wk] && dayDone(dayKey(prev))){ used[wk] = k; d.setDate(d.getDate() - 1); continue; }
+    break;
+  }
+  return { n, todayDone, weekFreeze:used[mondayKey(today)] || null };
+}
+function streak(){ return streakInfo().n; }
+const WD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+function heroHtml(p, inProg, nd){
+  const s = streakInfo(), c = dayCount(dayKey()), met = c >= GOAL, frac = Math.min(1, c / GOAL), C = 2 * Math.PI * 30;
+  const ring = '<svg class="ring" viewBox="0 0 76 76" role="img" aria-label="Meta do dia: ' + Math.min(c, GOAL) + ' de ' + GOAL + ' perguntas"><circle cx="38" cy="38" r="30" class="ring-bg"/>' +
+    (frac > 0 ? '<circle cx="38" cy="38" r="30" class="ring-fg' + (met ? ' done' : '') + '" stroke-dasharray="' + (C * frac).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 38 38)"/>' : '') +
+    '<text x="38" y="' + (met ? 48 : 44) + '" text-anchor="middle" class="ring-t' + (met ? ' big' : '') + '">' + (met ? '✓' : Math.min(c, GOAL) + '/' + GOAL) + '</text></svg>';
+  const flame = '<svg class="flame' + (s.n ? '' : ' off') + '" viewBox="6.2 1.4 11.6 15.2" aria-hidden="true">' + FLAME + '</svg>';
+  const sl = s.n ? '<strong>' + s.n + '</strong>' + (s.n === 1 ? 'dia seguido' : 'dias seguidos') : 'Comece sua sequência hoje';
+  const ss = s.n ? (s.todayDone ? 'Hoje já conta.' : 'Faça a sessão de hoje para manter.') : 'Meta: ' + GOAL + ' perguntas por dia.';
+  const fz = s.weekFreeze ? 'Protetor da semana usado (' + WD[new Date(s.weekFreeze + 'T12:00:00').getDay()] + '). Volta na segunda.' : 'Protetor da semana disponível: 1 dia de folga sem perder a sequência.';
+  let h = '<div class="today ' + (inProg ? 'second' : 'main') + ' hero"><div class="hero-top">' + ring + '<div class="streak">' + flame + '<div><p class="sl">' + sl + '</p><p class="ss">' + ss + '</p></div></div></div><p class="fz">' + fz + '</p>';
+  if (p.total){
+    const mins = Math.max(1, Math.round(p.total * 0.6));
+    const pills = [p.fix.length ? '<span class="pill bad">' + pl(p.fix.length, 'erro para refazer', 'erros para refazer') + '</span>' : '', p.due.length ? '<span class="pill">' + pl(p.due.length, 'revisão', 'revisões') + '</span>' : '', p.neu.length ? '<span class="pill ok">' + pl(p.neu.length, 'nova', 'novas') + '</span>' : ''].join('');
+    h += '<h3>' + (met ? 'Meta de hoje cumprida' : 'Sua sessão de hoje') + '</h3><p>' + pl(p.total, 'pergunta', 'perguntas') + ', cerca de ' + mins + ' min.</p><div class="compo">' + pills + '</div>' +
+      '<button class="btn ' + (inProg ? 'ghost' : 'bigcta') + '" data-act="today">' + (inProg ? 'Começar uma nova sessão' : (met ? '+1 rodada' : 'Começar')) + '</button>' +
+      '<p class="method">Errou? Entra uma prática rápida, que não conta na nota.</p>';
+  } else {
+    h += '<h3>Tudo em dia</h3><p>Nenhuma revisão vencida e nenhuma pergunta nova para liberar agora.' + (nd ? ' Próxima revisão: ' + nd.text + ' (' + pl(nd.cnt, 'pergunta', 'perguntas') + ').' : '') + '</p>' +
+      '<button class="btn bigcta" data-act="extra">Treino extra: antecipar revisões</button><p class="method">Antecipar ajuda menos do que esperar a data certa, mas mantém a sequência.</p>';
+  }
+  return h + '</div>';
+}
+function sumStreak(){
+  const s = streakInfo(), c = dayCount(dayKey());
+  const t = c >= GOAL ? (s.n + ' ' + (s.n === 1 ? 'dia seguido' : 'dias seguidos') + '. Meta de hoje cumprida!') : ('Faltam ' + (GOAL - c) + ' ' + (GOAL - c === 1 ? 'pergunta' : 'perguntas') + ' para a meta de hoje.');
+  return '<p class="sumstreak"><svg viewBox="6.2 1.4 11.6 15.2" aria-hidden="true">' + FLAME + '</svg>' + t + '</p>';
+}
+function qCounter(){
+  const si = S.list[S.i]; if (si && si.kind === 'practice') return 'prática extra (não conta)';
+  const main = S.list.filter(x => x.kind !== 'practice').length, k = S.list.slice(0, S.i + 1).filter(x => x.kind !== 'practice').length;
+  return 'pergunta ' + k + ' de ' + main;
+}
+function noteCls(si){ if (si.kind === 'practice' || si.kind === 'pre') return 'schednote'; return si.result === 'wrong' ? 'errnote' : (si.result === 'partial' ? 'schednote mid' : 'schednote ok'); }
+/* Aceita formas equivalentes: 12000 quando a resposta é "12 mil"; 0,8 quando é "80%". */
+function numMatch(v, a, tol, u){
+  u = String(u || '').trim();
+  if (u.charAt(0) === '%') tol = Math.max(tol, Math.min(0.5, Math.abs(a) * 0.01));
+  if (Math.abs(v - a) <= tol) return { ok:true };
+  if (/^mil/.test(u) && Math.abs(v) >= 1000 && Math.abs(v / 1000 - a) <= tol) return { ok:true, note:'Aceito: ' + f(v, 0) + ' é o mesmo que ' + f(v / 1000, 2) + ' mil.' };
+  if (u.charAt(0) === '%' && Math.abs(a) >= 1.5 && v !== 0 && Math.abs(v) < 1.5 && Math.abs(v * 100 - a) <= tol) return { ok:true, note:'Aceito: ' + f(v, 4) + ' é o mesmo que ' + f(v * 100, 2) + '%.' };
+  return { ok:false };
+}
+
 function renderHoje(){
+  if (!state.settings.p1){ state.settings.p1 = 1; state.settings.n = 5; persist(); }
   const p = buildToday(state.settings.n), st = streak(), fw = p.fw, ws = weekStat(fw.id), nd = nextDueInfo();
-  const mins = Math.max(1, Math.round(p.total * 0.7));
   const inProg = S && !S.done && S.i < S.list.length;
   let h = '<h2>Hoje</h2>';
-  if (inProg) h += '<div class="today"><h3>Sessão em andamento</h3><p>' + sessLabel() + ': pergunta ' + (S.i + 1) + ' de ' + S.list.length + '.</p><button class="btn bigcta" data-act="resume">Continuar sessão</button></div>';
-  if (p.total){
-    const pills = [p.fix.length ? '<span class="pill bad">' + pl(p.fix.length, 'erro para refazer', 'erros para refazer') + '</span>' : '', p.due.length ? '<span class="pill">' + pl(p.due.length, 'revisão', 'revisões') + '</span>' : '', p.neu.length ? '<span class="pill ok">' + pl(p.neu.length, 'nova', 'novas') + '</span>' : ''].join('');
-    h += '<div class="today ' + (inProg ? 'second' : 'main') + '"><h3>Sua sessão de hoje</h3><p>' + pl(p.total, 'pergunta', 'perguntas') + ', cerca de ' + mins + ' min.</p><div class="compo">' + pills + '</div><button class="btn ' + (inProg ? 'ghost' : 'bigcta') + '" data-act="today">' + (inProg ? 'Começar uma nova sessão' : 'Começar hoje') + '</button></div>';
-  } else {
-    h += '<div class="today main"><h3>Tudo em dia</h3><p>Nenhuma revisão vencida e nenhuma pergunta nova para liberar agora.' + (nd ? ' Próxima revisão: ' + nd.text + ' (' + pl(nd.cnt, 'pergunta', 'perguntas') + ').' : '') + '</p><div class="row"><button class="btn ghost" data-act="extra">Treino extra: antecipar revisões</button></div><p class="method">Antecipar tem menos efeito do que esperar o dia certo. Use quando quiser estudar mais.</p></div>';
-  }
+  if (inProg) h += '<div class="today"><h3>Sessão em andamento</h3><p>' + sessLabel() + ': ' + qCounter() + '.</p><button class="btn bigcta" data-act="resume">Continuar sessão</button></div>';
+  h += heroHtml(p, inProg, nd);
+  h += '<details class="card hojemore"><summary>Semana, ajustes e prova</summary><div class="cardbody">';
   h += '<div class="panel"><h3>Semana em foco: ' + escA(fw.short) + ' · ' + escA(fw.title) + '</h3><p class="lead" style="margin-bottom:8px">' + (ws.passed ? 'Critério de avanço atingido: você já pode seguir para a próxima semana.' : pl(ws.seen, 'pergunta vista', 'perguntas vistas') + ' de ' + ws.total + ' · ' + Math.round(ws.solidPct * 100) + '% firmes.') + '</p>' + weekBar(ws) +
     '<div class="row"><button class="btn ghost" data-act="openweek" data-wk="' + fw.id + '" data-tab="aprender">Ler a semana</button><button class="btn ghost" data-act="openweek" data-wk="' + fw.id + '" data-tab="praticar">Praticar</button></div></div>';
-  h += '<div class="panel"><h3>Ajustes</h3><p class="lbl" style="margin:0 0 6px">Tamanho da sessão</p><div class="chips">' + [5, 10, 15].map(n => '<button class="chip" data-act="size" data-v="' + n + '" aria-pressed="' + (state.settings.n === n) + '">' + n + ' perguntas</button>').join('') + '</div>' +
+  h += '<div class="panel"><h3>Ajustes</h3><p class="lbl" style="margin:0 0 6px">Tamanho máximo da sessão</p><div class="chips">' + [5, 10, 15].map(n => '<button class="chip" data-act="size" data-v="' + n + '" aria-pressed="' + (state.settings.n === n) + '">' + n + ' perguntas' + (n === 5 ? ' (3 min)' : '') + '</button>').join('') + '</div>' +
     '<p class="lbl" style="margin:14px 0 6px">As perguntas novas vêm de</p><div class="chips"><button class="chip" data-act="focus" data-v="auto" aria-pressed="' + (state.settings.focus === 'auto') + '">Automático</button>' + READY.map(w => '<button class="chip" data-act="focus" data-v="' + w.id + '" aria-pressed="' + (state.settings.focus === w.id) + '">' + escA(w.short) + '</button>').join('') + '</div></div>';
   const ec = examCandidates().length;
   h += '<div class="panel"><h3>Prova cumulativa</h3><p class="lead" style="margin-bottom:10px">12 perguntas misturando as semanas, sem dicas. Mede o que ficou de verdade.' + (ec < 8 ? ' Libera depois que você tiver visto pelo menos 8 perguntas.' : '') + '</p><button class="btn ghost" data-act="exam"' + (ec < 8 ? ' disabled' : '') + '>Fazer a prova</button></div>';
@@ -4027,7 +4111,7 @@ function renderHoje(){
     '<li><strong>Prática não conta:</strong> logo depois de um erro, a questão reaparece (com números novos) só para fixar. Ela não muda sua nota nem o agendamento.</li>' +
     '<li><strong>Ajuda em degraus:</strong> Dica, depois Passo a passo, depois mostrar a resolução. Quanto mais ajuda, mais cedo a pergunta volta.</li>' +
     '<li><strong>Misturado:</strong> erros, revisões de várias semanas e perguntas novas vêm intercalados, para você treinar a reconhecer qual ferramenta usar.</li></ul></div></details>';
-  if (st) h += '<p class="foot">Sequência: ' + pl(st, 'dia', 'dias seguidos') + '.</p>';
+  h += '</div></details>';
   $('#v-hoje').innerHTML = h;
 }
 
