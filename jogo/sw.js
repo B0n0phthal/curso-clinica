@@ -2,7 +2,7 @@
    Estratégia: o app abre sempre do que está guardado no aparelho (cache primeiro),
    sem esperar a rede. Versões novas chegam quando este arquivo muda: o navegador
    baixa tudo em segundo plano e o app avisa "Versão nova pronta". */
-const VERSION = 'b2-2026-12-21';
+const VERSION = 'b3-2026-12-21';
 const CACHE = 'jogo-gestor-' + VERSION;
 const CORE = ['./index.html', './manifest.webmanifest', './icon-lino-180.png', './icon-lino-512.png'];
 const MARK = 'jogo-gestor-app';
@@ -49,7 +49,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.includes('/jogo/a/')) return; // a Parte A separada tem o próprio modo offline
+  if (url.pathname.includes('/jogo/a/')) return; // a versão leve tem o próprio modo offline
   const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname);
   e.respondWith((async () => {
     const c = await caches.open(CACHE);

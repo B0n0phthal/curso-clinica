@@ -1,6 +1,7 @@
 {
   "name": "Gestor: a jornada",
   "short_name": "Gestor",
+  "id": "/curso-clinica/jogo/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

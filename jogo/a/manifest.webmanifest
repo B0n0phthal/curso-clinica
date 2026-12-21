@@ -1,6 +1,6 @@
 {
-  "name": "Gestor: a jornada (Parte A)",
-  "short_name": "Gestor A",
+  "name": "Gestor: a jornada (leve)",
+  "short_name": "Gestor leve",
   "id": "/curso-clinica/jogo/a/",
   "start_url": "./",
   "scope": "./",

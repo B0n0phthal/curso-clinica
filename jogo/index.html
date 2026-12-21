@@ -343,6 +343,7 @@ header.top .wrap{align-items:center}
 @media (max-width:380px){.sync{display:none}}
 @media (min-width:1000px) and (orientation:landscape){.calc-pop{bottom:20px;right:20px}}
 
+
 </style>
 </head>
 <body>
@@ -2587,6 +2588,7 @@ function curRegion(){ return REGIONS.find(r => !bossWon(r.id)) || null; }
 
 /* ---------- estado ---------- */
 const LS = 'jogo-gestor-v1';
+const LITE = false;
 function blank(){ return { v:1, app:'jogo-gestor', xp:0, coins:0, rxp:{}, items:{}, phases:{}, boss:{}, heal:{}, days:{}, settings:{ sound:true }, created:Date.now(), updatedAt:0 }; }
 const num = (x, lo, hi, d) => { x = Number(x); return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
 function sanitize(o){
@@ -2615,6 +2617,7 @@ function merge(a, b){
 }
 let st = (function(){ try { const raw = localStorage.getItem(LS); return raw ? sanitize(JSON.parse(raw)) : blank(); } catch (e) { return blank(); } })();
 function save(){ st.updatedAt = Date.now(); try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} }
+(function(){ try { const old = localStorage.getItem('jogo-gestor-a-v1'); if (!old) return; st = merge(st, sanitize(JSON.parse(old))); save(); localStorage.removeItem('jogo-gestor-a-v1'); } catch (e) {} })();
 
 /* ---------- sequência (mesma regra do curso) ---------- */
 const dayN = k => (st.days[k] || {}).n || 0;
@@ -2856,6 +2859,7 @@ function linoMsg(){
   if (b.needHeal) return 'O chefe venceu desta vez, mas faz parte. Faça o <strong>treino de cura</strong>: refazer os erros é o que deixa você mais forte.';
   if (c >= GOAL && s.n) return 'Meta de hoje cumprida! Sua sequência está em <strong>' + pl(s.n, 'dia', 'dias') + '</strong>. Se quiser, ainda dá para treinar mais.';
   if (due >= 3) return 'Tem <strong>' + pl(due, 'revisão vencida', 'revisões vencidas') + '</strong>. Sem treino, o atributo perde força. A Patrulha leva uns 3 minutos.';
+  if (LITE && (st.boss.r1 || {}).won) return 'Você concluiu o Vale dos Equipamentos! As outras regiões estão no jogo completo, com o mesmo progresso. Aqui, a Patrulha diária continua valendo.';
   if (!r) return 'Você conquistou as 7 regiões! As Terras em névoa chegam nas próximas partes. Até lá, mantenha a Patrulha diária.';
   if (bossUnlocked(r) && !b.won) return 'O chefe de <strong>' + escA(r.name) + '</strong> acordou: <strong>' + escA(r.boss) + '</strong>. Você está pronto. Os corações só contam contra ele.';
   if (s.n && !s.todayDone) return 'Faltam ' + pl(GOAL - Math.min(c, GOAL), 'resposta', 'respostas') + ' para manter a sequência de ' + pl(s.n, 'dia', 'dias') + '.';
@@ -2876,7 +2880,8 @@ function renderMap(){
   h += '<div class="card"><div class="daily">' + ringSvg(c) + '<div class="txt"><strong>' + (c >= GOAL ? 'Meta de hoje cumprida' : 'Meta do dia: ' + GOAL + ' respostas') + '</strong><span>' + (s.n ? pl(s.n, 'dia seguido', 'dias seguidos') + '. ' : '') + fz + '</span></div></div>' +
     '<div class="row"><button class="btn ' + (due ? 'gold' : 'ghost') + '" data-act="patrol"' + (canPatrol ? '' : ' disabled') + '>' + svgI('shield', '', '0 0 24 24').replace('<svg ', '<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2" ') + 'Patrulha diária' + (due ? ' (' + due + ')' : '') + '</button></div>' +
     '<p class="msg">' + (canPatrol ? (due ? 'Revisões vencidas de todas as regiões, em 3 minutos.' : 'Nada vencido. A Patrulha vira um reforço das perguntas mais fracas.') : 'Libera depois de você responder 3 perguntas.') + '</p></div></div><div>';
-  REGIONS.forEach((r, i) => { h += !r.ready || !regionOpen(r) ? lockedRegionHtml(r, i) : (bossWon(r.id) && !EXPANDED[r.id] ? compactRegionHtml(r, i) : regionHtml(r, i)); });
+  REGIONS.forEach((r, i) => { h += LITE && i > 0 ? liteRegionHtml(r, i) : !r.ready || !regionOpen(r) ? lockedRegionHtml(r, i) : (bossWon(r.id) && !EXPANDED[r.id] ? compactRegionHtml(r, i) : regionHtml(r, i)); });
+  if (LITE) h += '<div class="card"><h2>Jogo completo</h2><p class="sub" style="margin:0 0 10px">As outras 6 regiões e os chefes estão no jogo completo. O seu progresso é o mesmo nos dois.</p><a class="btn gold" style="text-decoration:none;width:100%" href="../">Abrir o jogo completo</a></div>';
   h += '<div class="fog"><h2>Terras em névoa</h2><p style="margin:0">10 regiões em construção: marketing, sociedade, impostos, convênios, pessoas, processos, estratégia, experiência do paciente, jurídico e negociação.</p></div>';
   h += '</div></div>';
   $('#v-mapa').innerHTML = '<div class="wrap">' + h + '</div>';
@@ -2908,6 +2913,10 @@ function compactRegionHtml(r, i){
   return '<section class="region conq" data-r="' + r.id + '" aria-label="' + escA(r.name) + ', conquistada"><div class="rhead"><div><div class="rnum">Região ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + ' · nível ' + rs.lvl + '</div></div><span class="badge won">Conquistada</span></div>' +
     '<div class="row" style="margin-top:12px"><button class="btn ghost small" data-act="expand" data-r="' + r.id + '" aria-expanded="false">Rever fases</button></div></section>';
 }
+function liteRegionHtml(r, i){
+  return '<section class="region locked" data-r="' + r.id + '" aria-label="' + escA(r.name) + ', no jogo completo"><div class="rhead"><div><div class="rnum">Região ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + '</div></div><span class="badge">Jogo completo</span></div>' +
+    '<div class="lockrow">' + svgI('lock') + '<span>Disponível no jogo completo</span></div></section>';
+}
 function lockedRegionHtml(r, i){
   const prev = REGIONS[i - 1];
   return '<section class="region locked" data-r="' + r.id + '" aria-label="' + escA(r.name) + ', bloqueada"><div class="rhead"><div><div class="rnum">Região ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + '</div></div><span class="badge">Bloqueada</span></div>' +
@@ -2937,6 +2946,7 @@ function renderPerfil(){
     '<div class="row"><button class="btn small" data-act="export">Baixar arquivo</button><button class="btn ghost small" data-act="import">Importar arquivo</button></div><input type="file" id="impFile" accept="application/json,.json" hidden>' +
     '<p class="msg" id="bkMsg" aria-live="polite"></p><div id="bkText"></div></div>';
   h += '<div class="card" id="offCard"><h2>Uso sem internet</h2><div id="offPanel">' + offHtml() + '</div></div>';
+  h += '<div class="card"><h2>' + (LITE ? 'Jogo completo' : 'Versão leve (Parte A)') + '</h2><p class="sub" style="margin:0 0 10px">' + (LITE ? 'Esta é a versão leve, só com a primeira região. O jogo completo usa o mesmo progresso.' : 'Só a primeira região, em um ícone separado. Usa o mesmo progresso deste jogo.') + '</p><a class="btn ghost" style="text-decoration:none;width:100%" href="' + (LITE ? '../' : 'a/') + '">' + (LITE ? 'Abrir o jogo completo' : 'Abrir a versão leve') + '</a></div>';
   h += '<div class="card"><h2>Sobre o jogo</h2><p class="sub" style="margin:0">Parte B do projeto paralelo ao curso “Gestão financeira da clínica”. As perguntas vêm das semanas 1 a 7 do curso, com valores fictícios. O progresso do jogo é separado do progresso do curso. Feito com IA e sem revisão de especialista: confirme decisões reais com o seu contador.</p></div>';
   h += '<div class="card"><h2>Recomeçar</h2><p class="sub">Apaga todo o progresso do jogo neste aparelho.</p><div id="resetBox"><button class="btn ghost small" data-act="reset1">Recomeçar do zero</button></div></div>';
   $('#v-perfil').innerHTML = '<div class="wrap">' + h + '</div>';
@@ -2981,7 +2991,7 @@ function pickLevel(rid, lv, k){
 }
 function startPhase(rid, n){
   const r = RBY[rid], p = r && r.phases.find(x => x.n === n);
-  if (!r || !p || !phaseUnlocked(r, n)) return;
+  if (!r || !p || !phaseUnlocked(r, n) || (LITE && rid !== 'r1')) return;
   S = { mode:'phase', r:rid, n, title:p.t, list:pickLevel(rid, p.lv, 5).map(q => mkItem(q)), i:0, log:[], xp:0 };
   openPlay();
 }
@@ -2994,6 +3004,7 @@ function startPatrol(){
   openPlay();
 }
 function startHeal(rid){
+  if (LITE && rid !== 'r1') return;
   const hl = (st.heal[rid] || []).filter(h => QBY[h.id]);
   if (!hl.length){ st.boss[rid] = Object.assign(st.boss[rid] || {}, { needHeal:false }); save(); return startBoss(rid); }
   S = { mode:'heal', r:rid, title:'Treino de cura', list:hl.map(h => mkItem(QBY[h.id], h.inst)), i:0, log:[], xp:0 };
@@ -3010,7 +3021,7 @@ function nextBossItem(){
   const q = pick(pool); S.used.add(q.id); return mkItem(q);
 }
 function startBoss(rid){
-  if (!RBY[rid] || !bossUnlocked(RBY[rid])) return;
+  if (!RBY[rid] || !bossUnlocked(RBY[rid]) || (LITE && rid !== 'r1')) return;
   const b = st.boss[rid] || {};
   if (b.needHeal) return startHeal(rid);
   S = { mode:'boss', r:rid, title:RBY[rid].boss, hp:BOSS.hp, hearts:BOSS.hearts, k:0, used:new Set(), list:[], i:0, log:[], xp:0, missed:[], taunt:pick(TAUNT[rid].start) };
@@ -3192,7 +3203,7 @@ function finishBoss(won){
     SFX.win(); confetti();
     resultScreen({ title:'Chefe derrotado!', art:bossArt(S.r, 'big', 'hurt').replace('class="bossart big"', 'class="bossart big" style="width:150px;height:150px;opacity:.85;transform:rotate(14deg)"'), coins:bc, acc:S.hearts + '/5', accL:'corações sobrando',
       text:(first ? 'Você conquistou ' + r.art + ' <strong>' + escA(r.name) + '</strong>! ' : 'Vitória de novo! ') + 'Lição do chefe: ' + escA(r.lesson.charAt(0).toUpperCase() + r.lesson.slice(1)),
-      extra:(after > before ? '<div class="levelup">' + escA(r.attr) + ' subiu para o nível ' + after + '!</div>' : '') + (first ? '<div class="levelup">' + (regIdx(S.r) < REGIONS.length - 1 ? 'A próxima região, ' + escA(REGIONS[regIdx(S.r) + 1].name) + ', foi liberada!' : 'Você conquistou as 7 regiões! As Terras em névoa chegam nas próximas partes.') + '</div>' : ''), btn:'Voltar ao mapa' });
+      extra:(after > before ? '<div class="levelup">' + escA(r.attr) + ' subiu para o nível ' + after + '!</div>' : '') + (first ? '<div class="levelup">' + (LITE ? 'As outras regiões estão no jogo completo, com o mesmo progresso.' : regIdx(S.r) < REGIONS.length - 1 ? 'A próxima região, ' + escA(REGIONS[regIdx(S.r) + 1].name) + ', foi liberada!' : 'Você conquistou as 7 regiões! As Terras em névoa chegam nas próximas partes.') + '</div>' : ''), btn:'Voltar ao mapa' });
   } else {
     b.needHeal = true; b.tries = (b.tries || 0) + 1; st.heal[S.r] = S.missed.slice(0, 20); save();
     resultScreen({ title:'O chefe venceu desta vez', mood:'sad', coins:0, acc:hits + '', accL:'ataques acertados',
@@ -3384,13 +3395,14 @@ function offHtml(){
   return t + (OFF.version ? '<p class="msg">Versão guardada: ' + escA(OFF.version) + '</p>' : '') + '<p class="msg">' + (navigator.onLine ? 'Agora: com internet.' : 'Agora: sem internet. Tudo funciona e o progresso fica no aparelho.') + '</p>';
 }
 function offPaint(){ const p = document.getElementById('offPanel'); if (p) p.innerHTML = offHtml(); }
+const CPFX = LITE ? 'gestor-parteA-' : 'jogo-gestor-';
 const SW_OK = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost');
 async function offCheck(){
   if (!SW_OK || !('caches' in window)){ OFF.state = 'na'; return offPaint(); }
   try {
-    const ks = (await caches.keys()).filter(k => k.startsWith('jogo-gestor-'));
+    const ks = (await caches.keys()).filter(k => k.startsWith(CPFX));
     let ok = false;
-    for (const k of ks){ const c = await caches.open(k); if (await c.match('./index.html')){ ok = true; OFF.version = k.replace('jogo-gestor-', ''); } }
+    for (const k of ks){ const c = await caches.open(k); if (await c.match('./index.html')){ ok = true; OFF.version = k.replace(CPFX, ''); } }
     OFF.state = ok && navigator.serviceWorker.controller ? 'ready' : 'pending';
   } catch (e) { OFF.state = 'pending'; }
   offPaint();
@@ -3403,7 +3415,7 @@ function offBanner(){
   document.body.appendChild(d);
 }
 if (SW_OK){
-  const ctl = navigator.serviceWorker.controller, had = !!(ctl && /\/jogo\/sw\.js/.test(ctl.scriptURL || ''));
+  const ctl = navigator.serviceWorker.controller, had = !!(ctl && /\/jogo\/(a\/)?sw\.js/.test(ctl.scriptURL || ''));
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) offBanner(); offCheck(); });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(reg => { reg.update().catch(() => {}); navigator.serviceWorker.ready.then(() => setTimeout(offCheck, 300)); }).catch(() => { OFF.state = 'pending'; offPaint(); });
@@ -3412,6 +3424,23 @@ if (SW_OK){
 }
 window.addEventListener('online', offPaint); window.addEventListener('offline', offPaint);
 offCheck();
+
+/* ===== Mesmo progresso nas duas versões (jogo completo e versão leve) ===== */
+function pullState(){
+  if (document.body.classList.contains('playing')) return;   // não mexe no meio de uma partida
+  try {
+    const raw = localStorage.getItem(LS); if (!raw) return;
+    const o = sanitize(JSON.parse(raw));
+    if (o.updatedAt > st.updatedAt){
+      st = merge(st, o); renderHud();
+      if (view === 'mapa') renderMap(); else if (view === 'heroi') renderHero(); else if (view === 'perfil') renderPerfil();
+    }
+  } catch (e) {}
+}
+window.addEventListener('storage', e => { if (e.key === LS) pullState(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pullState(); });
+window.addEventListener('focus', pullState);
+window.addEventListener('pageshow', pullState);
 
 go('mapa');
 </script>
