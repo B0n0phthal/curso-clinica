@@ -1,0 +1,43 @@
+.il-t{font:12px var(--body);fill:var(--ink)}
+.il-s{font:11px var(--body);fill:var(--muted)}
+.il-b{font:700 12px var(--body);fill:var(--ink)}
+.il-xs{font:10px var(--body);fill:var(--muted)}
+.il-w{font:700 12px var(--body);fill:var(--on-water)}
+.il-big{font:800 26px var(--display);fill:var(--muted)}
+.il-line{stroke:var(--ink);stroke-width:1.6;fill:none}
+.il-axis{stroke:var(--muted);stroke-width:1.2}
+.il-dash{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+.il-dash-ink{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.il-dash-ink-b{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4;fill:none}
+.il-dash-amber{stroke:var(--amber);stroke-width:2;stroke-dasharray:5 4}
+.il-tank{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.il-hatch{fill:var(--surface);fill-opacity:.55;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+.il-hatch-sw{fill:var(--surface);stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2}
+.il-box{stroke:var(--line);stroke-width:1.5}
+.il-bus{fill:none;stroke:var(--ink);stroke-width:2}
+.il-empty{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 2}
+.il-track{fill:var(--line)}
+.il-day{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+.il-ice{stroke:var(--ink);stroke-width:1.6}
+.il-ring{stroke:var(--ink);stroke-width:2}
+.st-water{stroke:var(--water);stroke-width:3;fill:none}
+.st-bad{stroke:var(--bad);stroke-width:3;fill:none}
+.st-ok{stroke:var(--ok);stroke-width:3;fill:none}
+.st-amber{stroke:var(--amber);stroke-width:3;fill:none}
+.st-ink{stroke:var(--ink);stroke-width:2;fill:none}
+.st-muted{stroke:var(--muted);stroke-width:2;fill:none}
+.dash{stroke-dasharray:6 4}
+.thin{stroke-width:1.5}
+.f-water{fill:var(--water)}
+.f-amber{fill:var(--amber)}
+.f-bad{fill:var(--bad)}
+.f-ok{fill:var(--ok)}
+.f-ink{fill:var(--ink)}
+.f-muted{fill:var(--muted)}
+.f-line{fill:var(--line)}
+.f-surface{fill:var(--surface)}
+.f-soft{fill:var(--water-soft)}
+.f-soft-strong{fill:var(--water);fill-opacity:.45}
+.f-badsoft{fill:var(--bad-soft)}
+.f-oksoft{fill:var(--ok-soft)}
+.f-ambersoft{fill:var(--amber-soft)}
