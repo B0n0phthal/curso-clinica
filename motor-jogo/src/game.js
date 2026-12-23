@@ -222,14 +222,14 @@ function dueList(){ const now = Date.now(); return ALL.filter(q => st.items[q.id
 function linoMsg(){
   const s = streakInfo(), c = dayN(dayKey()), r = curRegion(), b = r ? (st.boss[r.id] || {}) : {}, due = dueList().length;
   if (!seenCount()) return TEMA.intro;
-  if (b.needHeal) return 'O chefe venceu desta vez, mas faz parte. Faça o <strong>treino de cura</strong>: refazer os erros é o que deixa você mais forte.';
-  if (c >= GOAL && s.n) return 'Meta de hoje cumprida! Sua sequência está em <strong>' + pl(s.n, 'dia', 'dias') + '</strong>. Se quiser, ainda dá para treinar mais.';
-  if (due >= 3) return 'Tem <strong>' + pl(due, 'revisão vencida', 'revisões vencidas') + '</strong>. Sem treino, o atributo perde força. A Patrulha leva uns 3 minutos.';
-  if (!r) return 'Você conquistou as 7 regiões! As Terras em névoa chegam nas próximas partes. Até lá, mantenha a Patrulha diária.';
-  if (bossUnlocked(r) && !b.won) return 'O chefe de <strong>' + escA(r.name) + '</strong> acordou: <strong>' + escA(r.boss) + '</strong>. Você está pronto. Os corações só contam contra ele.';
-  if (s.n && !s.todayDone) return 'Faltam ' + pl(GOAL - Math.min(c, GOAL), 'resposta', 'respostas') + ' para manter a sequência de ' + pl(s.n, 'dia', 'dias') + '.';
-  if (regIdx(r.id) > 0 && !r.phases.some(p => (st.phases[r.id + ':p' + p.n] || {}).stars > 0)) return 'Nova região liberada: <strong>' + escA(r.name) + '</strong>. Comece pela fase 1, <strong>' + escA(r.phases[0].t) + '</strong>.';
-  return 'Cada fase leva uns 3 minutos. Errar nas fases não custa nada: é treino.';
+  if (b.needHeal) return TEMA.falas.cura;
+  if (c >= GOAL && s.n) return TEMA.falas.meta(pl(s.n, 'dia', 'dias'));
+  if (due >= 3) return TEMA.falas.revisoes(pl(due, 'revisão vencida', 'revisões vencidas'));
+  if (!r) return TEMA.falas.fim;
+  if (bossUnlocked(r) && !b.won) return TEMA.falas.chefeAcordou(escA(r.name), escA(r.boss));
+  if (s.n && !s.todayDone) return TEMA.falas.faltam(pl(GOAL - Math.min(c, GOAL), 'resposta', 'respostas'), pl(s.n, 'dia', 'dias'));
+  if (regIdx(r.id) > 0 && !r.phases.some(p => (st.phases[r.id + ':p' + p.n] || {}).stars > 0)) return TEMA.falas.novaRegiao(escA(r.name), escA(r.phases[0].t));
+  return TEMA.falas.padrao;
 }
 function ringSvg(c){
   const frac = Math.min(1, c / GOAL), C = 2 * Math.PI * 26, met = c >= GOAL;
@@ -246,7 +246,7 @@ function renderMap(){
     '<div class="row"><button class="btn ' + (due ? 'gold' : 'ghost') + '" data-act="patrol"' + (canPatrol ? '' : ' disabled') + '>' + svgI('shield', '', '0 0 24 24').replace('<svg ', '<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2" ') + 'Patrulha diária' + (due ? ' (' + due + ')' : '') + '</button></div>' +
     '<p class="msg">' + (canPatrol ? (due ? 'Revisões vencidas de todas as regiões, em 3 minutos.' : 'Nada vencido. A Patrulha vira um reforço das perguntas mais fracas.') : 'Libera depois de você responder 3 perguntas.') + '</p></div></div><div>';
   REGIONS.forEach((r, i) => { h += !r.ready || !regionOpen(r) ? lockedRegionHtml(r, i) : (bossWon(r.id) && !EXPANDED[r.id] ? compactRegionHtml(r, i) : regionHtml(r, i)); });
-  h += '<div class="fog"><h2>Terras em névoa</h2><p style="margin:0">10 regiões em construção: marketing, sociedade, impostos, convênios, pessoas, processos, estratégia, experiência do paciente, jurídico e negociação.</p></div>';
+  h += '<div class="fog"><h2>' + escA(TEMA.nevoa.titulo) + '</h2><p style="margin:0">' + escA(TEMA.nevoa.texto) + '</p></div>';
   h += '</div></div>';
   $('#v-mapa').innerHTML = '<div class="wrap">' + h + '</div>';
 }
@@ -484,7 +484,7 @@ function animBoss(d, crit){
 }
 function openSheet(it, ok, res, gain, note, bossLine){
   const q = it.q, x = it.inst;
-  const title = ok ? (res === 'crit' ? pick(['Crítico!', 'Na mosca!', 'Olho de lince!']) : 'Certo, com dica') : (S.mode === 'boss' ? 'O chefe acertou você' : pick(['Ainda não', 'Quase', 'Vamos ver juntos']));
+  const title = ok ? (res === 'crit' ? pick(TEMA.falas.acertoCritico) : 'Certo, com dica') : (S.mode === 'boss' ? 'O chefe acertou você' : pick(['Ainda não', 'Quase', 'Vamos ver juntos']));
   let h = '<div class="sh">' + lino(ok ? 'cheer' : 'sad', 'sm') + '<h3>' + title + '</h3><span class="gain">+' + gain + ' XP</span></div>';
   if (bossLine) h += '<p><strong>' + escA(bossLine) + '</strong></p>';
   if (note) h += '<p class="accnote">' + escA(note) + '</p>';
@@ -543,7 +543,7 @@ function finish(){
     st.coins += coins; if (first){ st.xp += XP.phase; st.rxp[S.r] = (st.rxp[S.r] || 0) + XP.phase; S.xp += XP.phase; }
     st.phases[key] = { stars:Math.max(prev.stars, stars), plays:prev.plays + 1 }; save();
     SFX.win(); confetti();
-    resultScreen({ title:'Fase concluída!', stars, coins, acc:right + '/' + tot, text:(first ? nextTxt + ' ' : '') + (stars === 3 ? 'Tudo sem ajuda: olho de lince!' : 'Três estrelas = todas certas sem dica. Pode repetir a fase quando quiser.') + (!first ? ' Moedas só entram quando você ganha estrelas novas.' : ''), btn:'Voltar ao mapa' });
+    resultScreen({ title:'Fase concluída!', stars, coins, acc:right + '/' + tot, text:(first ? nextTxt + ' ' : '') + (stars === 3 ? TEMA.falas.tresEstrelas : 'Três estrelas = todas certas sem dica. Pode repetir a fase quando quiser.') + (!first ? ' Moedas só entram quando você ganha estrelas novas.' : ''), btn:'Voltar ao mapa' });
   } else if (S.mode === 'patrol'){
     const k = dayKey(), dd = st.days[k] || (st.days[k] = { n:0, pat:false }), coins = dd.pat ? 0 : 5; dd.pat = true; st.coins += coins; save(); SFX.win();
     resultScreen({ title:'Patrulha feita!', coins, acc:right + '/' + tot, text:(S.nDue ? pl(S.nDue, 'revisão vencida foi recuperada', 'revisões vencidas foram recuperadas') + '. ' : '') + 'Os atributos ficam fortes quando você revisa na data certa.' + (coins ? '' : ' Moedas da Patrulha: 1 vez por dia.'), btn:'Voltar ao mapa' });
@@ -563,7 +563,7 @@ function finishBoss(won){
     SFX.win(); confetti();
     resultScreen({ title:'Chefe derrotado!', art:bossArt(S.r, 'big', 'hurt').replace('class="bossart big"', 'class="bossart big" style="width:150px;height:150px;opacity:.85;transform:rotate(14deg)"'), coins:bc, acc:S.hearts + '/5', accL:'corações sobrando',
       text:(first ? 'Você conquistou ' + r.art + ' <strong>' + escA(r.name) + '</strong>! ' : 'Vitória de novo! ') + 'Lição do chefe: ' + escA(r.lesson.charAt(0).toUpperCase() + r.lesson.slice(1)),
-      extra:(after > before ? '<div class="levelup">' + escA(r.attr) + ' subiu para o nível ' + after + '!</div>' : '') + (first ? '<div class="levelup">' + (regIdx(S.r) < REGIONS.length - 1 ? 'A próxima região, ' + escA(REGIONS[regIdx(S.r) + 1].name) + ', foi liberada!' : 'Você conquistou as 7 regiões! As Terras em névoa chegam nas próximas partes.') + '</div>' : ''), btn:'Voltar ao mapa' });
+      extra:(after > before ? '<div class="levelup">' + escA(r.attr) + ' subiu para o nível ' + after + '!</div>' : '') + (first ? '<div class="levelup">' + (regIdx(S.r) < REGIONS.length - 1 ? TEMA.falas.proxima(escA(REGIONS[regIdx(S.r) + 1].name)) : TEMA.falas.fimCurto) + '</div>' : ''), btn:'Voltar ao mapa' });
   } else {
     b.needHeal = true; b.tries = (b.tries || 0) + 1; st.heal[S.r] = S.missed.slice(0, 20); save();
     resultScreen({ title:'O chefe venceu desta vez', mood:'sad', coins:0, acc:hits + '', accL:'ataques acertados',

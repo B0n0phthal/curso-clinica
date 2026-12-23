@@ -14,7 +14,24 @@ const TEMA = {
   titulo:'Gestor em formação',   // título do herói na aba Herói
   cache:'jogo-gestor-',          // prefixo do cache offline (deve ser igual a PFX em sw.js)
   sobre:'Parte B + lições do projeto paralelo ao curso “Gestão financeira da clínica”. As perguntas vêm das semanas 1 a 7 do curso, com valores fictícios. O progresso do jogo é separado do progresso do curso. Feito com IA e sem revisão de especialista: confirme decisões reais com o seu contador.',
-  intro:'Oi! Eu sou o <strong>Lino</strong>, e lince enxerga longe. Vou te ajudar a ver os números da clínica com olhos de lince. Comece pela <strong>Clareira das Ideias</strong>.'   // 1ª fala do mascote (HTML)
+  intro:'Oi! Eu sou o <strong>Lino</strong>, e lince enxerga longe. Vou te ajudar a ver os números da clínica com olhos de lince. Comece pela <strong>Clareira das Ideias</strong>.',  // 1ª fala do mascote (HTML),
+  /* ROTEIRO — falas do mascote na tela do mapa (aceitam HTML). As funções recebem textos já formatados. */
+  falas:{
+    cura:'O chefe venceu desta vez, mas faz parte. Faça o <strong>treino de cura</strong>: refazer os erros é o que deixa você mais forte.',
+    meta:dias => 'Meta de hoje cumprida! Sua sequência está em <strong>' + dias + '</strong>. Se quiser, ainda dá para treinar mais.',
+    revisoes:n => 'Tem <strong>' + n + '</strong>. Sem treino, o atributo perde força. A Patrulha leva uns 3 minutos.',
+    fim:'Você conquistou as 7 regiões! As Terras em névoa chegam nas próximas partes. Até lá, mantenha a Patrulha diária.',
+    fimCurto:'Você conquistou as 7 regiões! As Terras em névoa chegam nas próximas partes.',
+    chefeAcordou:(regiao, chefe) => 'O chefe de <strong>' + regiao + '</strong> acordou: <strong>' + chefe + '</strong>. Você está pronto. Os corações só contam contra ele.',
+    faltam:(resp, dias) => 'Faltam ' + resp + ' para manter a sequência de ' + dias + '.',
+    novaRegiao:(regiao, fase) => 'Nova região liberada: <strong>' + regiao + '</strong>. Comece pela fase 1, <strong>' + fase + '</strong>.',
+    proxima:regiao => 'A próxima região, ' + regiao + ', foi liberada!',
+    acertoCritico:['Crítico!', 'Na mosca!', 'Olho de lince!'],   // títulos de acerto sem dica
+    tresEstrelas:'Tudo sem ajuda: olho de lince!',
+    padrao:'Cada fase leva uns 3 minutos. Errar nas fases não custa nada: é treino.'
+  },
+  /* MAPA — regiões futuras mostradas em "névoa" no fim do mapa */
+  nevoa:{ titulo:'Terras em névoa', texto:'10 regiões em construção: marketing, sociedade, impostos, convênios, pessoas, processos, estratégia, experiência do paciente, jurídico e negociação.' }
 };
 
 /* trocas de texto (valem para perguntas fixas e geradas, em todas as semanas): referências a coisas que o jogador não vê aqui */

@@ -20,17 +20,16 @@ REGRAS DE TRABALHO
 - Uma parte por vez, parando para eu validar. No fim de cada parte, diga o que foi testado e o que NÃO foi testado.
 - Mantenha as regras de jogo do motor: "Não sei" = 0 XP; fase exige ≥60% de acertos; moedas só por estrela nova; chefe com 120 de vida e 5 corações; revisão espaçada 1/3/7/14/30 dias; Patrulha diária; lições de 3 quadros por fase com lacunas cobertas.
 
-ETAPA 0 (antes do conteúdo): tirar o que é história do código
-No motor, alguns textos de roteiro ainda estão dentro de game.js (função linoMsg, texto das "terras em névoa", texto de vitória, nomes dos testes). Mova todos para src/tema.js (por exemplo TEMA.falas, TEMA.nevoa, TEMA.final), sem mudar nenhuma regra. Depois rode os testes e o macaco (testes/testF.py e testG.py) e me diga o resultado. Só então siga.
+COMO COMEÇAR
+Comece IMEDIATAMENTE ao receber esta mensagem, sem esperar nova instrução. O motor já separa personagem, roteiro e mapa em src/tema.js (TEMA, TEMA.falas, TEMA.nevoa, REGIONS, BOSS_*, TAUNT, METHOD, lino(), avatar()); não precisa mexer no código do motor.
 
 ETAPA 1 (proposta, sem código)
-Me entregue, em tópicos: personagem, roteiro (todas as falas acima), mapa (regiões em ordem), chefes e UMA fase de exemplo com 3 quadros de lição. Espere o meu ok ou ajustes.
+Faça no máximo 5 perguntas sobre o tema e o público (se faltar algo essencial). Em seguida me entregue, em tópicos: personagem, roteiro (todas as falas acima), mapa (regiões em ordem), chefes e UMA fase de exemplo com 3 quadros de lição. Espere o meu ok ou ajustes.
 
 ETAPA 2 (construção, uma região por vez)
 Só depois do ok: troque tema.js, course_wN.js, lessons.js e os ícones; mude TEMA.ls, TEMA.app, TEMA.cache e PFX do sw.js; gere com build.py; rode os testes (integridade das perguntas, contas por amostragem, dica sem vazamento, percurso das fases, macaco, offline, zero erro de JS). Pare ao fim de cada região para eu validar.
 
-Faça no máximo 5 perguntas sobre o tema e o público antes de começar.
 ```
 
 ## Nota
-A etapa 0 existe porque parte do roteiro do exemplo ainda está no código do motor. Depois dela, trocar personagem, roteiro e mapa passa a ser só editar `tema.js`.
+A etapa 0 (tirar a história do código) já foi feita no motor: o roteiro e o mapa estão em `tema.js`. Ao receber o prompt, o Claude já começa pela proposta de personagem, roteiro e mapa.

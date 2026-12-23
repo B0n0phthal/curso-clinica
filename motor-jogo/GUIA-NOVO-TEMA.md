@@ -15,6 +15,8 @@ Regra de ouro: em CADA jogo novo, mude `TEMA.ls`, `TEMA.app` e `TEMA.cache` (e o
 
 ## tema.js: o que cada campo faz
 - `TEMA`: `nome`, `subtitulo`, `mascote`, `app`, `ls`, `cache`, `semanas` (lista `['w1',…]`), `titulo` (título do herói), `sobre` (texto da aba Perfil), `intro` (1ª fala do mascote, aceita HTML).
+- `TEMA.falas` (ROTEIRO): falas do mascote no mapa — `cura`, `meta(dias)`, `revisoes(n)`, `chefeAcordou(regiao, chefe)`, `faltam(resp, dias)`, `novaRegiao(regiao, fase)`, `proxima(regiao)`, `fim`, `fimCurto`, `padrao`, `acertoCritico` (lista de títulos) e `tresEstrelas`. Aceitam HTML.
+- `TEMA.nevoa` (MAPA): título e texto das regiões futuras ("terras em névoa") no fim do mapa.
 - `REGIONS`: `{ id:'r1', art:'o', name, attr, ic, boss, lesson, phases:PH('f1','f2','f3','f4') }`. `ic` é um ícone da lista `IC` em game.js (eye, funnel, layers, tag, cycle, cal, gauge…). `art` é o desenho do chefe (`'o'` ou `'a'`).
 - `BOSS_NAME`, `BOSS_BODY` (SVG de cada chefe, 120×120) e `TAUNT` (falas `start`, `hit`, `attack`).
 - `METHOD`: a ficha rápida, um passo por região (`t`, `rule`, `fx`).
