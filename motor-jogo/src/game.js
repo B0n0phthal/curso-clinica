@@ -36,7 +36,7 @@ function curRegion(){ return REGIONS.find(r => !bossWon(r.id)) || null; }
 
 /* ---------- estado ---------- */
 const LS = TEMA.ls;
-function blank(){ return { v:1, app:TEMA.app, xp:0, coins:0, rxp:{}, items:{}, phases:{}, boss:{}, heal:{}, days:{}, les:{}, settings:{ sound:true }, created:Date.now(), updatedAt:0 }; }
+function blank(){ return { v:1, app:TEMA.app, xp:0, coins:0, rxp:{}, items:{}, phases:{}, boss:{}, heal:{}, days:{}, les:{}, settings:{ sound:true }, extra:extraBlank(), created:Date.now(), updatedAt:0 }; }
 const num = (x, lo, hi, d) => { x = Number(x); return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
 function sanitize(o){
   const s = blank(); if (!o || typeof o !== 'object') return s;
@@ -49,6 +49,7 @@ function sanitize(o){
   Object.keys(o.days || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) s.days[k] = { n:Math.round(num((o.days[k] || {}).n, 0, 1e6, 0)), pat:!!(o.days[k] || {}).pat }; });
   /* lições vistas: quantas vezes cada uma foi aberta (opcional; estado antigo sem 'les' continua válido) */
   if (o.les && typeof o.les === 'object' && !Array.isArray(o.les)) Object.keys(o.les).forEach(k => { if (/^r[1-7]:p[1-4]$/.test(k)) s.les[k] = Math.round(num(o.les[k], 0, 999, 0)); });
+  s.extra = extraSan(o.extra);
   s.settings.sound = !(o.settings && o.settings.sound === false);
   return s;
 }
@@ -60,6 +61,7 @@ function merge(a, b){
   new Set([...Object.keys(a.phases), ...Object.keys(b.phases)]).forEach(k => { const x = a.phases[k] || { stars:0, plays:0 }, y = b.phases[k] || { stars:0, plays:0 }; o.phases[k] = { stars:Math.max(x.stars, y.stars), plays:Math.max(x.plays, y.plays) }; });
   new Set([...Object.keys(a.boss), ...Object.keys(b.boss)]).forEach(k => { const x = a.boss[k] || {}, y = b.boss[k] || {}; const won = !!(x.won || y.won); o.boss[k] = { won, tries:Math.max(x.tries || 0, y.tries || 0), needHeal:won ? false : !!(x.needHeal || y.needHeal), best:Math.max(x.best || 0, y.best || 0) }; });
   new Set([...Object.keys(a.les || {}), ...Object.keys(b.les || {})]).forEach(k => { o.les[k] = Math.max((a.les || {})[k] || 0, (b.les || {})[k] || 0); });
+  o.extra = extraMerge(a.extra, b.extra, b.updatedAt > a.updatedAt);
   o.heal = (a.updatedAt >= b.updatedAt ? a : b).heal;
   new Set([...Object.keys(a.days), ...Object.keys(b.days)]).forEach(k => { o.days[k] = { n:Math.max((a.days[k] || {}).n || 0, (b.days[k] || {}).n || 0), pat:!!((a.days[k] || {}).pat || (b.days[k] || {}).pat) }; });
   o.settings = (a.updatedAt >= b.updatedAt ? a : b).settings; o.updatedAt = Math.max(a.updatedAt, b.updatedAt);
@@ -412,7 +414,7 @@ function arena(){
 }
 function renderQ(){
   const it = S.list[S.i], q = it.q; S.sel = null; S.hinted = false;
-  const label = S.mode === 'phase' ? 'Fase ' + S.n + ' · ' + S.title : (S.mode === 'boss' ? 'Chefe · acerte para atacar' : (S.mode === 'heal' ? 'Treino de cura · sem perder nada' : 'Patrulha diária'));
+  const label = S.mode === 'phase' ? 'Fase ' + S.n + ' · ' + S.title : (S.mode === 'boss' ? 'Chefe · acerte para atacar' : (S.mode === 'heal' ? 'Treino de cura · sem perder nada' : (S.mode === 'missao' ? 'Missão de 5 minutos' : 'Patrulha diária')));
   let body = '<p class="phead">' + escA(label) + '</p>';
   if (q.type === 'mc'){
     body += '<div class="qgrid"><div><p class="qtext" id="qt">' + q.q + '</p></div><div><div class="opts" role="group" aria-labelledby="qt">' +
@@ -555,6 +557,8 @@ function finish(){
   } else if (S.mode === 'patrol'){
     const k = dayKey(), dd = st.days[k] || (st.days[k] = { n:0, pat:false }), coins = dd.pat ? 0 : 5; dd.pat = true; st.coins += coins; save(); SFX.win();
     resultScreen({ title:'Patrulha feita!', coins, acc:right + '/' + tot, text:(S.nDue ? pl(S.nDue, 'revisão vencida foi recuperada', 'revisões vencidas foram recuperadas') + '. ' : '') + 'Os atributos ficam fortes quando você revisa na data certa.' + (coins ? '' : ' Moedas da Patrulha: 1 vez por dia.'), btn:'Voltar ao mapa' });
+  } else if (S.mode === 'missao'){
+    missaoFim();
   } else if (S.mode === 'heal'){
     st.boss[S.r] = Object.assign(st.boss[S.r] || {}, { needHeal:false }); st.heal[S.r] = []; save(); SFX.win();
     resultScreen({ title:'Curado!', coins:0, acc:right + '/' + tot, text:'Você refez os erros da última luta. Agora está pronto para enfrentar o chefe de novo.', btn:'Voltar ao mapa',
@@ -619,7 +623,7 @@ function renderLesson(){
   h += '<div class="row lcover"><button type="button" class="btn ghost small" data-act="les-cover">Cobrir tudo</button></div>';
   if (q.note) h += '<div class="lnote">' + lino('happy', 'sm') + '<div><strong>Nota do ' + escA(TEMA.mascote) + '</strong>' + escA(q.note) + '</div></div>';
   h += '</div></div></div><div class="lbar"><div class="inner"><button type="button" class="btn ghost" data-act="les-prev"' + (LN.i === 0 ? ' disabled' : '') + '>Anterior</button>' +
-    '<button type="button" class="btn' + (last ? ' gold' : '') + '" data-act="' + (last ? 'les-start' : 'les-next') + '">' + (last ? (canStart ? 'Começar a fase' : 'Concluir') : 'Próximo') + '</button></div></div>';
+    '<button type="button" class="btn' + (last ? ' gold' : '') + '" data-act="' + (last ? 'les-start' : 'les-next') + '">' + (last ? (LN.from === 'missao' ? 'Responder 3 perguntas' : canStart ? 'Começar a fase' : 'Concluir') : 'Próximo') + '</button></div></div>';
   $('#lesson').innerHTML = h;
 }
 function lessonGo(d){
@@ -642,6 +646,7 @@ function lessonLeave(startIt){
   if (!LN) return; const L0 = LN; LN = null;
   document.body.classList.remove('lessoning'); $('#lesson').hidden = true; $('#lesson').innerHTML = '';
   const r = RBY[L0.r];
+  if (L0.from === 'missao'){ if (startIt) return missaoQuiz(L0.r, L0.n); return go('mapa'); }
   if (startIt && r && phaseUnlocked(r, L0.n) && !(isLite() && L0.r !== 'r1')) startPhase(L0.r, L0.n, true);
   else go(L0.from === 'licoes' ? 'licoes' : 'mapa');
 }
@@ -689,7 +694,7 @@ document.addEventListener('click', e => {
   else if (a === 'les-prev') lessonGo(-1);
   else if (a === 'les-next') lessonGo(1);
   else if (a === 'les-start') lessonLeave(true);
-  else if (a === 'les-skip') lessonLeave(!!(LN && LN.from === 'auto'));
+  else if (a === 'les-skip') lessonLeave(!!(LN && (LN.from === 'auto' || LN.from === 'missao')));
   else if (a === 'expand' || a === 'collapse'){ EXPANDED[b.dataset.r] = a === 'expand'; renderMap(); const el = document.querySelector('section.region[data-r="' + b.dataset.r + '"]'); if (el) el.scrollIntoView({ block:'nearest' }); }
   else if (a === 'opt') selectOpt(+b.dataset.k);
   else if (a === 'check') check(false);

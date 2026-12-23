@@ -17,6 +17,10 @@ def inv(pg, c, last, tag):
         for k, v in (s.get('les') or {}).items():
             if not (isinstance(v, int) and 0 <= v <= 999): p.append('les inválido ' + k)
             if v < (last['les'] or {}).get(k, 0): p.append('les diminuiu ' + k)
+        x = s.get('extra') or {}
+        for dd in (x.get('dia') or {}).values():
+            if any(v['xp'] > 30 for v in dd.values()): p.append('teto de XP estourado')
+        if pg.evaluate('typeof saldo==="function" && (saldo()<0 || (MG && MG.tick && document.querySelector("#play").hidden))'): p.append('saldo negativo ou cronômetro solto')
         last['xp'], last['coins'], last['les'] = s['xp'], s['coins'], s.get('les') or {}
         d = pg.evaluate("(()=>{const b=document.body.className;return {pl:b.includes('playing'),ls:b.includes('lessoning'),les:!document.querySelector('#lesson').hidden,play:!document.querySelector('#play').hidden,iw:innerWidth,sw:document.documentElement.scrollWidth,txt:document.body.innerText}})()")
         if d['pl'] and d['ls']: p.append('playing e lessoning juntos')
@@ -50,6 +54,7 @@ with sync_playwright() as pw:
                 elif a < 0.90: pg.reload(); pg.wait_for_timeout(250)
                 elif a < 0.93:
                     offline = not offline; c.ctx.set_offline(offline)
+                elif a < 0.95: pg.evaluate("if(window.go){mgStart(MGIDS[%d])}" % rnd.randint(0,3))
                 elif a < 0.97: pg.evaluate("openLesson('r%d',%d,'%s')" % (rnd.randint(1, 3), rnd.randint(1, 4), rnd.choice(['mapa', 'licoes', 'auto'])))
                 else: pg.evaluate("window.scrollTo(0, Math.random()*document.body.scrollHeight)")
             except Exception as e:

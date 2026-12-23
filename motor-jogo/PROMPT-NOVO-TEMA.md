@@ -18,7 +18,8 @@ REGRAS DE TRABALHO
 - Uma parte por vez, parando para eu validar. No fim de cada parte, diga o que foi testado e o que NÃO foi testado (ex.: aparelho real).
 - Nunca altere nada já validado sem me avisar.
 
-O QUE É TROCÁVEL (tudo em src/tema.js; não mexa no motor)
+O QUE É TROCÁVEL (src/tema.js e src/treino.js, além do conteúdo; não mexa no motor)
+src/treino.js: troque TODOS os bancos dos minijogos, os duelos e o guarda-roupa pelo tema novo.
 Personagem e herói (lino(), avatar(), TEMA.mascote, TEMA.titulo), roteiro (TEMA.intro, TEMA.falas, TAUNT), mapa (REGIONS, TEMA.mapa: layout, formato dos nós, trilha, cor e cenário de cada região, TEMA.nevoa), cores (TEMA.cores, claro e escuro), vocabulário (TEMA.termos), chefes (BOSS_NAME, BOSS_BODY) e a ficha rápida (METHOD, TEMA.metodo). Conteúdo: course_wN.js (perguntas) e lessons.js (lições). Ícones: icones/.
 Não reaproveite mascote, história, mapa nem cores do exemplo (Gestor/Lino).
 
@@ -27,7 +28,7 @@ REGRAS DE JOGO QUE NÃO MUDAM
 
 PROCESSO
 1) Proposta (sem código): personagem e herói; roteiro (prólogo, abertura de cada região, falas dos chefes, meta cumprida, revisão vencida, final); mapa (regiões em ordem, layout, formato dos nós, cor e cenário de cada região, terras em névoa); paleta de cores (claro e escuro, com bom contraste); vocabulário; chefes; UMA fase de exemplo com 3 quadros de lição. Espere meu ok.
-2) Construção, uma região por vez: tema.js, course_wN.js, lessons.js, ícones. Em cada jogo novo mude TEMA.ls, TEMA.app, TEMA.cache e PFX do sw.js. Gere com python3 build.py <versão>.
+2) Construção, uma região por vez: tema.js, treino.js, course_wN.js, lessons.js, ícones. Em cada jogo novo mude TEMA.ls, TEMA.app, TEMA.cache e PFX do sw.js. Gere com python3 build.py <versão>.
 3) Conferência a cada região: python3 testes/sobras.py <palavras do tema antigo> --sem-conteudo (não pode sobrar nada), integridade das perguntas, contas por amostragem, dica sem vazamento, percurso das fases, macaco (testes/testG.py), offline, zero erro de JavaScript, sem rolagem lateral. Pare e me mostre o resultado.
 ```
 
@@ -47,3 +48,5 @@ Comece agora, seguindo as instruções do projeto: faça no máximo 5 perguntas 
 - **Revisão de especialista:** o jogo é feito com IA e não substitui revisão. Em temas regulados, confira normas e cálculos.
 - **Cores:** peça contraste bom nos modos claro e escuro (texto legível sobre os fundos).
 - **O que ainda não foi testado:** abrir um projeto novo e ver o Claude seguir este prompt do início ao fim. Se algo sair do esperado, ajuste o BLOCO A.
+
+QUANDO RODAR O MACACO: só texto/cor/ícone, não; mapa ou layout, curta (1 semente × 400); regra, salvamento ou offline, completa (3 sementes × 700). Esta regra vale acima de qualquer outra menção neste texto.

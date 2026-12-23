@@ -5,7 +5,8 @@ O que muda fica em poucos arquivos. O tema de exemplo que já vem aqui é o "Ges
 
 ## O que trocar (nesta ordem)
 1. `src/tema.js` — nome, mascote, chave de progresso, regiões, chefes (nome, falas), resumo "Método rápido", textos de ajuste.
-2. `src/course_w1.js` … `course_wN.js` — uma região por arquivo = o banco de perguntas (formato abaixo). A região rN usa `MODS.wN`.
+2. `src/treino.js` — **conteúdo dos minijogos e guarda-roupa** (verdadeiro/falso, pares, cestos, duelos calculados, peças). Trocar junto com o tema, senão sobram textos do tema antigo.
+3. `src/course_w1.js` … `course_wN.js` — uma região por arquivo = o banco de perguntas (formato abaixo). A região rN usa `MODS.wN`.
 3. `src/lessons.js` — 3 quadros de lição por fase (`'rN:pM'`). Formato abaixo.
 4. `icones/icon-lino-180.png` e `icon-lino-512.png` — ícone do app (mantenha os nomes).
 5. `src/sw.js` — a linha `const PFX = '...'` deve ser igual a `TEMA.cache`.
@@ -56,3 +57,10 @@ Para publicar: copie o conteúdo de `dist/` para a pasta do site (ex.: GitHub Pa
 - Valores de exemplo fictícios e marcados como tal; nunca invente fonte.
 - O jogo não substitui revisão de especialista.
 - Não copie texto nem figuras de livros; use só o método.
+
+## Novidades do motor (missão, minijogos, guarda-roupa, cenas)
+
+- **Motor:** `extra.js`, `extra_state.js`, `extra.css`, `fx.js`, `fx.css`. Não precisam de mudança por tema.
+- **Cenas animadas prontas:** vale, pantano, torre, mercado, fortaleza, abismo, observatorio. Use o nome em `TEMA.mapa.regioes.rN.cena`. Elas têm desenhos do tema Gestor (ex.: etiquetas "R$" no mercado).
+- **Mascote:** para piscar, mexer orelhas e chorar, `lino()` precisa das classes `m-<humor>`, `ear-l`, `ear-r`, `olhos`, `brilho`, `lagrima`, e terminar com `roupaSvg()`. As peças do guarda-roupa são posicionadas para o rosto do lince (viewBox 120×120).
+- **Quando rodar o macaco (`testes/testG.py`):** só texto, cor ou ícone: não. Mapa ou layout: curta (1 semente, 400 passos). Regra, salvamento ou offline: completa (3 sementes × 700).

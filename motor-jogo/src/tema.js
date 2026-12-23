@@ -48,7 +48,8 @@ const TEMA = {
      cenas: desenhos decorativos do topo de cada região (funções que recebem a cor e devolvem SVG 320×130) */
   mapa:{
     layout:'zigzag', nos:'circulo', trilha:false, iconeFase:'star',
-    regioes:{},   // ex.: { r1:{ cor:'#2F6EA5', cena:'ondas' }, r2:{ cor:'#8A5A2B', cena:'montanhas' } }
+    // cena animada pronta: vale, pantano, torre, mercado, fortaleza, abismo, observatorio (em fx.js). Ex. com cor: r1:{ cor:'#2F6EA5', cena:'ondas' }
+    regioes:{ r1:{ cena:'vale' }, r2:{ cena:'pantano' }, r3:{ cena:'torre' }, r4:{ cena:'mercado' }, r5:{ cena:'fortaleza' }, r6:{ cena:'abismo' }, r7:{ cena:'observatorio' } },
     cenas:{
       ondas:c => '<svg viewBox="0 0 320 130" preserveAspectRatio="none"><path d="M0 90 Q40 70 80 90 T160 90 T240 90 T320 90 V130 H0Z" fill="' + c + '"/><path d="M0 70 Q40 50 80 70 T160 70 T240 70 T320 70" fill="none" stroke="' + c + '" stroke-width="4"/></svg>',
       montanhas:c => '<svg viewBox="0 0 320 130" preserveAspectRatio="none"><path d="M0 130 L50 60 L90 100 L150 30 L210 105 L260 55 L320 120 V130Z" fill="' + c + '"/></svg>',
@@ -153,18 +154,19 @@ function lino(mood, cls){
   const eye = (cx) => m === 'cheer'
     ? '<path d="M' + (cx - 9) + ' 66 Q' + cx + ' 56 ' + (cx + 9) + ' 66" fill="none" stroke="#1D2433" stroke-width="3.4" stroke-linecap="round"/>'
     : '<ellipse cx="' + cx + '" cy="65" rx="10" ry="11" fill="#F2C230" stroke="#5A3A1E" stroke-width="1.6"/><ellipse cx="' + cx + '" cy="66" rx="3.6" ry="8" fill="#1D2433"/><circle cx="' + (cx + 3) + '" cy="61" r="2.4" fill="#fff"/>';
-  return '<svg class="lino ' + (cls || '') + '" viewBox="0 0 120 120" role="img" aria-label="Lino, o lince">' +
-    '<path d="M18 52 L30 12 L52 38 Z" fill="#C98A43" stroke="#5A3A1E" stroke-width="2" stroke-linejoin="round"/><path d="M26 45 L31 22 L44 39 Z" fill="#F3D3A6"/>' +
-    '<path d="M102 52 L90 12 L68 38 Z" fill="#C98A43" stroke="#5A3A1E" stroke-width="2" stroke-linejoin="round"/><path d="M94 45 L89 22 L76 39 Z" fill="#F3D3A6"/>' +
-    '<path d="M30 12 L27 1 M30 12 L33 2 M90 12 L93 1 M90 12 L87 2" stroke="#1D2433" stroke-width="2.6" stroke-linecap="round"/>' +
+  return '<svg class="lino m-' + m + ' ' + (cls || '') + '" viewBox="0 0 120 120" role="img" aria-label="Lino, o lince">' +
+    '<g class="ear-l"><path d="M18 52 L30 12 L52 38 Z" fill="#C98A43" stroke="#5A3A1E" stroke-width="2" stroke-linejoin="round"/><path d="M26 45 L31 22 L44 39 Z" fill="#F3D3A6"/><path d="M30 12 L27 1 M30 12 L33 2" stroke="#1D2433" stroke-width="2.6" stroke-linecap="round"/></g>' +
+    '<g class="ear-r"><path d="M102 52 L90 12 L68 38 Z" fill="#C98A43" stroke="#5A3A1E" stroke-width="2" stroke-linejoin="round"/><path d="M94 45 L89 22 L76 39 Z" fill="#F3D3A6"/><path d="M90 12 L93 1 M90 12 L87 2" stroke="#1D2433" stroke-width="2.6" stroke-linecap="round"/></g>' +
     '<path d="M24 74 L4 86 L22 88 L8 102 L32 98 L40 104 Z" fill="#F2E2C4" stroke="#5A3A1E" stroke-width="1.6" stroke-linejoin="round"/>' +
     '<path d="M96 74 L116 86 L98 88 L112 102 L88 98 L80 104 Z" fill="#F2E2C4" stroke="#5A3A1E" stroke-width="1.6" stroke-linejoin="round"/>' +
     '<ellipse cx="60" cy="70" rx="40" ry="36" fill="#D9A45B" stroke="#5A3A1E" stroke-width="2"/>' +
     '<circle cx="50" cy="42" r="2" fill="#5A3A1E"/><circle cx="60" cy="39" r="2" fill="#5A3A1E"/><circle cx="70" cy="42" r="2" fill="#5A3A1E"/>' +
-    '<ellipse cx="60" cy="86" rx="19" ry="14" fill="#F6EBD6"/>' + brows + eye(44) + eye(76) +
+    '<ellipse cx="60" cy="86" rx="19" ry="14" fill="#F6EBD6"/>' + brows + '<g class="olhos">' + eye(44) + eye(76) + '</g>' +
     '<path d="M55 78 L65 78 L60 84 Z" fill="#D9667A" stroke="#5A3A1E" stroke-width="1.4" stroke-linejoin="round"/>' + mouth +
     '<path d="M30 102 Q60 116 90 102 L92 112 Q60 124 28 112 Z" fill="#1B7F96" stroke="#13606F" stroke-width="1.6"/>' +
-    '</svg>';
+    (m === 'cheer' ? [[8,34],[112,40],[60,6]].map((p, i) => '<path class="brilho" style="animation-delay:' + (i * .3) + 's" d="M' + p[0] + ' ' + (p[1] - 8) + 'l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#E8A317"/>').join('') : '') +
+    (m === 'sad' ? '<path class="lagrima" d="M36 76 q5 8 0 11 q-5 -3 0 -11z" fill="#4DB6CC"/>' : '') +
+    roupaSvg() + '</svg>';
 }
 
 const BOSS_NAME = { r1:'O Parcelamento com Juros Escondidos', r2:'O Custo Fantasma', r3:'O Desconto Devorador', r4:'A Tabela Congelada', r5:'A Banheira Furada', r6:'O Dezembro Sem Fundo', r7:'O Painel Enganador' };

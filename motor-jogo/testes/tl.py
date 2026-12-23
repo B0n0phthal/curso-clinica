@@ -37,9 +37,13 @@ class Ctx:
 def store(pg):
     return json.loads(pg.evaluate("localStorage.getItem('%s')" % KEY) or 'null')
 
+_EXTRA_VAZIO = {'tem': [], 'usa': {}, 'mg': {}, 'dia': {}, 'pago': {}, 'mis': {}}
+def _fill(s):
+    return dict({'extra': _EXTRA_VAZIO}, **s)
 def core(s):
     """estado sem os campos que a lição pode tocar (les e updatedAt)"""
-    s = dict(s or {}); s.pop('les', None); s.pop('updatedAt', None); return s
+    s = dict(s or {}); s.pop('les', None); s.pop('updatedAt', None)
+    s.setdefault('extra', {'tem': [], 'usa': {}, 'mg': {}, 'dia': {}, 'pago': {}, 'mis': {}}); return s
 
 def overflow(pg):
     return pg.evaluate("(()=>{const d=document.documentElement;return {sw:d.scrollWidth,bw:document.body.scrollWidth,iw:innerWidth}})()")

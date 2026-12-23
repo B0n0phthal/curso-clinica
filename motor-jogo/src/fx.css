@@ -1,0 +1,65 @@
+/* ===== cenários ===== */
+.fxscene{pointer-events:none;overflow:hidden;line-height:0}
+.fxscene svg{width:100%;height:100%;display:block}
+.region>.fxscene.fx-banner{position:relative;height:112px;margin:-16px -16px 12px}
+.region.conq>.fxscene.fx-banner{height:74px}
+.region.locked>.fxscene.fx-banner{height:64px;filter:grayscale(.9) opacity(.6)}
+.region.locked .fxscene *{animation:none!important}
+.play>.fxscene.fx-top{flex:0 0 auto;height:64px;border-radius:14px;margin:0 0 8px;width:100%}
+@media (max-height:700px){.play>.fxscene.fx-top{height:40px}}
+.fxscene.fx-off *{animation-play-state:paused!important}
+.fxscene [class^="fx-"]{transform-box:fill-box;transform-origin:center}
+.fx-spin{animation:fxspin 9s linear infinite}.fx-spinrev{animation:fxspin 6s linear infinite reverse}
+.fx-drift{animation:fxdrift 18s ease-in-out infinite alternate}
+.fx-float{animation:fxfloat 2.6s ease-in-out infinite}
+.fx-glow{animation:fxglow 3.4s ease-in-out infinite}
+.fx-twinkle{animation:fxtwinkle 2.4s ease-in-out infinite}
+.fx-swell{animation:fxswell 5s ease-in-out infinite alternate}
+.fx-bubble{animation:fxbubble 4.2s ease-in infinite}
+.fxscene .fx-reed{transform-origin:50% 100%;animation:fxsway 3.2s ease-in-out infinite}
+.fx-firefly{animation:fxfirefly 4s ease-in-out infinite}
+.fxscene .fx-wave{transform-origin:0 50%;animation:fxwave 1.5s ease-in-out infinite}
+.fxscene .fx-swing{transform-origin:50% 0;animation:fxsway 2.8s ease-in-out infinite}
+.fx-coin{animation:fxcoin 2.8s cubic-bezier(.5,0,1,1) infinite}
+.fx-snow{animation:fxsnow 6s linear infinite}
+.fx-shoot{animation:fxshoot 5.5s ease-in infinite}
+.fxscene .fx-scan{transform-origin:50% 100%;animation:fxsway 6s ease-in-out infinite}
+.fx-draw{stroke-dasharray:140;animation:fxdraw 4.5s ease-in-out infinite}
+@keyframes fxspin{to{transform:rotate(360deg)}}
+@keyframes fxdrift{from{transform:translateX(-26px)}to{transform:translateX(34px)}}
+@keyframes fxfloat{50%{transform:translateY(-8px)}}
+@keyframes fxglow{50%{transform:scale(1.14);opacity:.82}}
+@keyframes fxtwinkle{50%{opacity:.2}}
+@keyframes fxswell{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes fxbubble{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+@keyframes fxsway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes fxfirefly{0%,100%{transform:translate(0,0);opacity:.2}35%{transform:translate(12px,-9px);opacity:1}70%{transform:translate(-8px,6px);opacity:.5}}
+@keyframes fxwave{50%{transform:scaleX(.72) skewY(8deg)}}
+@keyframes fxcoin{0%{transform:translateY(-10px);opacity:0}15%{opacity:1}100%{transform:translateY(92px);opacity:.9}}
+@keyframes fxsnow{to{transform:translate(14px,122px)}}
+@keyframes fxshoot{0%,60%{transform:translate(0,0);opacity:0}65%{opacity:1}85%,100%{transform:translate(170px,66px);opacity:0}}
+@keyframes fxdraw{0%{stroke-dashoffset:140}60%,100%{stroke-dashoffset:0}}
+
+/* ===== Lino animada ===== */
+.lino g{transform-box:view-box}
+.lino .ear-l{transform-origin:36px 42px}.lino .ear-r{transform-origin:84px 42px}
+.lino .olhos{transform-origin:60px 65px;animation:piscar 4.6s infinite}
+.lino.m-happy{animation:respira 3.2s ease-in-out infinite}
+.lino.m-happy .ear-l{animation:orelha 5s ease-in-out infinite}
+.lino.m-cheer{animation:pula .62s cubic-bezier(.3,.7,.4,1) 3, respira 3.2s ease-in-out 1.9s infinite;overflow:visible}
+.lino.m-cheer .olhos{animation:none}
+.lino.m-cheer .ear-l{animation:abana-l .4s ease-in-out 6}.lino.m-cheer .ear-r{animation:abana-r .4s ease-in-out 6}
+.lino .brilho{transform-box:fill-box;transform-origin:center;animation:brilha 1.1s ease-in-out infinite}
+.lino.m-sad{animation:murcha .9s ease-out both;overflow:visible}
+.lino.m-sad .ear-l{transform:rotate(-34deg);transition:transform .5s}.lino.m-sad .ear-r{transform:rotate(34deg)}
+.lino .lagrima{animation:lagrima 1.7s ease-in infinite}
+.sh .lino.sm{width:84px;height:84px}
+@keyframes piscar{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes respira{50%{transform:scale(1.025)}}
+@keyframes orelha{0%,86%,100%{transform:rotate(0)}91%{transform:rotate(-9deg)}}
+@keyframes pula{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.08,.9)}55%{transform:translateY(-16px) scale(.96,1.06)}}
+@keyframes abana-l{50%{transform:rotate(-12deg)}}@keyframes abana-r{50%{transform:rotate(12deg)}}
+@keyframes brilha{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1.1);opacity:1}}
+@keyframes murcha{0%{transform:translate(0,0)}20%{transform:translate(-5px,0)}40%{transform:translate(5px,0)}100%{transform:translate(0,6px) scale(.97)}}
+@keyframes lagrima{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fxscene *,.lino,.lino *{animation:none!important}}

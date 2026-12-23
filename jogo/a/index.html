@@ -4673,6 +4673,7 @@ const FX = (function(){
 
 /* ===== Missão de 5 minutos, minijogos, guarda-roupa, mudo e chefes (motor: sem texto de tema além do que está em treino.js) ===== */
 let MG = null;
+const MASCOTE = () => typeof TEMA !== 'undefined' ? TEMA.mascote : 'Lino';
 const mgDay = (g) => { const k = dayKey(); const d = st.extra.dia[k] || (st.extra.dia[k] = {}); return d[g] || (d[g] = { xp:0, played:false }); };
 const mgRec = g => st.extra.mg[g] || (st.extra.mg[g] = { best:0, stars:0, plays:0 });
 const R_ = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -4726,7 +4727,7 @@ renderMap = function(){
 
 /* ---- guarda-roupa ---- */
 function guardaHtml(){
-  let h = '<div class="card guarda"><h2>Guarda-roupa da Lino</h2><div class="vitrine">' + lino('happy', 'grande') + '<p class="sub">Você tem <strong>' + saldo() + '</strong> moedas. As peças são só enfeite.</p></div><div class="pecas">';
+  let h = '<div class="card guarda"><h2>Guarda-roupa · ' + escA(MASCOTE()) + '</h2><div class="vitrine">' + lino('happy', 'grande') + '<p class="sub">Você tem <strong>' + saldo() + '</strong> moedas. As peças são só enfeite.</p></div><div class="pecas">';
   ROUPAS.forEach(r => {
     const tem = st.extra.tem.includes(r.id), usa = st.extra.usa[r.slot] === r.id;
     h += '<button type="button" class="peca' + (usa ? ' usa' : '') + '" data-mg="peca" data-id="' + r.id + '" aria-pressed="' + usa + '"' + (!tem && saldo() < r.preco ? ' disabled' : '') + '><svg viewBox="' + ({ cabeca:'22 6 80 46', rosto:'18 46 84 66', pescoco:'30 90 62 40' })[r.slot] + '" aria-hidden="true">' + r.svg + '</svg><span>' + r.nome + '</span><small>' + (usa ? 'Vestindo · tirar' : tem ? 'Vestir' : r.preco + ' moedas') + '</small></button>';
