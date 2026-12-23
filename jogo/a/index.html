@@ -455,22 +455,72 @@ header.top .wrap{align-items:center}
 @keyframes lagrima{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(24px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fxscene *,.lino,.lino *{animation:none!important}}
 
+/* novidades */
+nav.tabs .wrap{grid-template-columns:repeat(5,1fr)}
+nav.tabs button{padding:0 2px}
+.mute{flex:0 0 auto;width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);padding:0}
+.mute svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hud .stats{flex-wrap:nowrap}
+.hud .stat{padding-left:8px;padding-right:8px}
+.missao .sub{margin-bottom:12px}
+.vitrine{display:flex;align-items:center;gap:14px}
+.lino.grande{width:120px;height:120px;flex:0 0 auto}
+.pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.peca{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700;font-size:13px;text-align:center;min-height:120px}
+.peca svg{width:64px;height:64px}
+.peca small{color:var(--muted);font-weight:700}
+.peca.usa{border-color:var(--water);background:var(--water-soft)}
+.peca:disabled{opacity:.5;cursor:not-allowed}
+.mgtop{flex:1;font-weight:800;font-family:var(--display);font-size:17px}
+.mgq{margin:18px 0}
+.mgbig{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mgbig.cestos{grid-template-columns:1fr}
+.mgfb{display:flex;align-items:center;gap:10px;min-height:90px;margin:14px 0;font-size:15px}
+.mgfb.ok strong{color:var(--ok-deep)}
+.mgfb.no strong{color:var(--bad-deep)}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pares>div{display:flex;flex-direction:column;gap:10px}
+.par{min-height:72px;padding:8px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.par.sel{border-color:var(--water);background:var(--water-soft);box-shadow:0 3px 0 var(--water)}
+.par.feito{background:var(--ok-soft);border-color:var(--ok);box-shadow:none}
+.duelo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.prop{display:flex;flex-direction:column;gap:6px;padding:12px 10px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;text-align:left;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.prop.certa{border-color:var(--ok);background:var(--ok-soft)}
+.prop.errada{border-color:var(--bad);background:var(--bad-soft)}
+.erros{text-align:left}.erros ul{margin:6px 0;padding-left:20px}.erros li{margin-bottom:8px}
+/* chefes animados */
+.arena .bossart,.node.boss:not(.locked) svg{animation:chefe-flutua 2.4s ease-in-out infinite}
+.arena .bossart.shake{animation:chefe-golpe .5s linear}
+#bossWrap.bate{animation:chefe-bote .6s ease-in-out}
+.result .bossart.big{animation:chefe-cai 1.1s ease-in both}
+@keyframes chefe-flutua{50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes chefe-golpe{20%{transform:translateX(-10px) rotate(-8deg)}40%{transform:translateX(9px) rotate(7deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes chefe-bote{40%{transform:translate(14px,8px) scale(1.25)}}
+@keyframes chefe-cai{0%{transform:none}35%{transform:translateY(-14px) rotate(-12deg)}100%{transform:translateY(8px) rotate(14deg) scale(.92)}}
+@media (prefers-reduced-motion:reduce){.bossart,.node.boss svg,#bossWrap{animation:none!important}}
+/* região que se cura */
+.fxscene{position:relative}
+.fxscene svg{filter:saturate(calc(.25 + .75 * var(--cura,1))) brightness(calc(.82 + .18 * var(--cura,1)))}
+.fx-nevoa{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 15%,#aab2bd);opacity:calc(.65 * (1 - var(--cura,1)))}
+
 
 </style>
 </head>
 <body>
-<header class="hud"><div class="wrap"><div class="brand">Gestor<small>a jornada · versão leve + lições</small></div><div class="stats" id="hud-stats"></div></div></header>
+<header class="hud"><div class="wrap"><div class="brand">Gestor<small>a jornada · versão leve</small></div><div class="stats" id="hud-stats"></div></div></header>
 <main>
   <div id="v-mapa"></div>
   <div id="v-heroi" hidden></div>
   <div id="v-perfil" hidden></div>
   <div id="v-licoes" hidden></div>
+  <div id="v-treino" hidden></div>
 </main>
 <div id="play" hidden></div>
 <div id="lesson" hidden></div>
 <div id="sheet" class="sheet" role="region" aria-live="polite" aria-label="Resultado da resposta"></div>
 <nav class="tabs" aria-label="Seções"><div class="wrap">
   <button data-tab="mapa" aria-current="page"><svg viewBox="0 0 24 24"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+  <button data-tab="treino"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Treino</button>
   <button data-tab="heroi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Herói</button>
   <button data-tab="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Perfil</button>
   <button data-tab="licoes"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4M8 7h7M8 11h5"/></svg>Lições</button>
@@ -3310,6 +3360,120 @@ const LESSONS = (function(){
   return D;
 })();
 
+/* ===== CONTEÚDO DO TEMA: minijogos e guarda-roupa (trocar este arquivo ao trocar o tema) ===== */
+const vf = (t, v, why) => ({ t, v, why });
+const TREINO = {
+  nomes:{ relampago:'Relâmpago', pares:'Combine os pares', classifique:'Classifique', valemais:'Qual vale mais?' },
+  vf:[
+    vf('Se há preço menor à vista, parcelar "sem juros" tem um custo.', 1, 'A diferença para o preço à vista é o que você paga para pagar depois.'),
+    vf('Payback é o preço do equipamento dividido pela margem que ele gera por mês.', 1, 'Ele mostra em quantos meses a margem quita o investimento.'),
+    vf('O mesmo acréscimo cobrado em menos tempo dá uma taxa mensal menor.', 0, 'Prazo mais curto com o mesmo acréscimo dá taxa mensal maior.'),
+    vf('Equipamento parado continua se pagando.', 0, 'A margem vem dos exames feitos.'),
+    vf('Se parcelar custa mais do que o seu dinheiro rende, pagar à vista tende a compensar.', 1, 'Compare as duas taxas, sem deixar o caixa abaixo do giro.'),
+    vf('Desconto à vista vale a pena mesmo que o caixa fique abaixo do giro.', 0, 'Sem capital de giro, o desconto pode sair caro.'),
+    vf('O custo fixo existe mesmo com a agenda vazia.', 1, 'Ele chega todo mês.'),
+    vf('O custo variável por mês não muda com o número de atendimentos.', 0, 'O total variável cresce com os atendimentos.'),
+    vf('Com menos pacientes, o custo fixo por atendimento sobe.', 1, 'O mesmo valor é dividido por menos gente.'),
+    vf('Um custo anual pode ficar fora da conta do mês.', 0, 'Divida por 12 e some ao fixo do mês.'),
+    vf('O custo fixo pode subir em degraus, como ao contratar mais uma secretária.', 1, 'Passou da capacidade, o custo salta.'),
+    vf('Para reduzir o fixo, comece pelas menores despesas.', 0, 'Poucas linhas grandes concentram a maior parte: comece por elas.'),
+    vf('Margem de contribuição é o preço menos o custo variável.', 1, 'É o que sobra para pagar o fixo.'),
+    vf('No ponto de equilíbrio a clínica já tem lucro.', 0, 'No equilíbrio a margem só cobre o fixo.'),
+    vf('Se o equilíbrio dá 120,3 atendimentos, é preciso fazer 121.', 1, 'Atendimento não se divide.'),
+    vf('Um desconto de 10% no preço reduz a margem em exatamente 10%.', 0, 'Os custos não caem junto; a margem cai mais que 10%.'),
+    vf('No equilíbrio de caixa, sai a depreciação e entra a parcela da dívida.', 1, 'Depreciação não tira dinheiro do caixa; parcela tira.'),
+    vf('Passado o equilíbrio, cada atendimento a mais gera prejuízo.', 0, 'Cada um acrescenta a sua margem ao lucro.'),
+    vf('O custo define o piso do preço e quem paga define o teto.', 1, 'O preço mora entre os dois.'),
+    vf('Para incluir 10% de imposto no preço, basta somar 10% ao custo.', 0, 'Imposto é fatia do preço: divida por (1 − 10%).'),
+    vf('Markup 2 significa margem de 50% sobre o preço.', 1, 'Custo 50, preço 100: sobram 50.'),
+    vf('Markup e margem são a mesma coisa.', 0, 'Markup multiplica o custo; margem é fatia do preço.'),
+    vf('Um horário que ficaria vazio pode valer a pena com margem positiva.', 1, 'Desde que não tire a vaga de quem paga mais.'),
+    vf('Desconto anunciado ao público não precisa seguir regras de publicidade médica.', 0, 'Publicidade médica tem regras do conselho; confira a resolução vigente.'),
+    vf('NCG = a receber + estoque − fornecedores.', 1, 'É o seu dinheiro preso na operação.'),
+    vf('Lucro no mês garante dinheiro em caixa.', 0, 'O dinheiro pode estar preso em recebíveis, estoque ou equipamento.'),
+    vf('Receber mais devagar prende mais caixa.', 1, 'Aumenta o que você tem a receber.'),
+    vf('Ter mais estoque libera caixa.', 0, 'Estoque é dinheiro parado.'),
+    vf('A depreciação reduz o lucro, mas não tira dinheiro do caixa.', 1, 'Não há pagamento quando ela é lançada.'),
+    vf('O prazo do fornecedor aumenta a necessidade de capital de giro.', 0, 'O fornecedor financia parte dela: diminui.'),
+    vf('No caixa, o que conta é o dia em que o dinheiro entra na conta.', 1, 'A DRE olha a data do serviço.'),
+    vf('Se o mês fecha positivo, não falta dinheiro em nenhuma semana.', 0, 'O buraco pode aparecer no meio do mês.'),
+    vf('O ponto que decide se vai faltar dinheiro é o menor saldo do período.', 1, 'Um final positivo não mostra o fundo do buraco.'),
+    vf('A parcela do financiamento fica fora da projeção de caixa.', 0, 'Tudo que sai da conta entra, na data em que sai.'),
+    vf('O saldo final de uma semana é o saldo inicial da seguinte.', 1, 'É assim que a projeção se encadeia.'),
+    vf('Projetar pela média mostra bem o mês mais fraco.', 0, 'A média esconde o mês em que o caixa aperta.'),
+    vf('Ticket médio é a receita dividida pelo número de atendimentos.', 1, 'É quanto entra, em média, por atendimento.'),
+    vf('Um único mês ruim já mostra uma tendência.', 0, 'Olhe alguns meses antes de concluir.'),
+    vf('Ocupação é usados dividido por disponíveis.', 1, 'Mede quanto da agenda foi usada.'),
+    vf('Se a ocupação sobe, a receita obrigatoriamente sobe.', 0, 'O ticket pode ter caído: confira outro indicador.'),
+    vf('Antes de agir sobre um número que caiu, vale descobrir a causa.', 1, 'A ação certa depende do motivo.'),
+    vf('Quanto mais indicadores acompanhados, melhor a decisão.', 0, 'Poucos, ligados a decisões, funcionam melhor.')
+  ],
+  pares:[
+    [['Payback','meses para a margem quitar o investimento'],['Custo fixo','existe com a agenda vazia'],['Margem de contribuição','preço menos o variável'],['Ticket médio','receita ÷ atendimentos'],['NCG','a receber + estoque − fornecedores']],
+    [['Aluguel','custo fixo'],['Descartável do exame','custo variável'],['Comprar um equipamento','investimento'],['Seguro anual','dividir por 12'],['Segunda secretária','custo em degrau']],
+    [['PMR','prazo para receber'],['PME','tempo do material parado'],['PMP','prazo para pagar'],['Depreciação','reduz lucro, não tira caixa'],['Antecipação','trazer dinheiro pagando uma taxa']],
+    [['Piso do preço','cobre os custos'],['Teto do preço','o que aceitam pagar'],['Markup','multiplica o custo'],['Margem','fatia que sobra do preço'],['Imposto no preço','dividir por (1 − %)']],
+    [['DRE','filme do período'],['Balanço','foto de um dia'],['Fluxo de caixa','extrato do dinheiro'],['Menor saldo','o ponto que pede ação'],['Reserva','colchão contra o buraco']],
+    [['Ponto de equilíbrio','margem cobre o fixo'],['Margem de segurança','folga antes do prejuízo'],['Índice de margem','margem ÷ preço'],['Desconto','sai inteiro da margem'],['Mix','muda a margem média']],
+    [['Ocupação','usados ÷ disponíveis'],['Faltas','não vieram ÷ agendados'],['Conversão','operaram ÷ indicados'],['Árvore da receita','atendimentos × ticket'],['Semáforo','mostra o que pede ação']]
+  ],
+  cestos:['Fixo','Variável','Investimento'],
+  itens:[
+    ['Aluguel da sala',0],['Salário fixo da recepção',0],['Mensalidade do software de agenda',0],['Seguro anual da clínica',0],['Honorário mensal fixo do contador',0],['Mensalidade da limpeza contratada',0],['Licença anual de sistema',0],['Condomínio',0],['Mensalidade da internet',0],['Contrato mensal de manutenção',0],
+    ['Lente descartável do exame',1],['Colírio usado em cada exame',1],['Taxa do cartão sobre a consulta',1],['Imposto sobre o valor faturado',1],['Repasse ao médico por consulta',1],['Comissão por atendimento',1],['Papel do laudo impresso de cada exame',1],['Ponteira descartável usada no paciente',1],['Kit descartável de cada cirurgia',1],['Lente intraocular implantada no paciente',1],
+    ['Compra de um tomógrafo (OCT)',2],['Obra da sala de exames',2],['Compra de um campímetro',2],['Compra do autorrefrator',2],['Compra da lâmpada de fenda',2],['Reforma da recepção',2],['Compra de microscópio cirúrgico',2],['Compra dos computadores novos',2],['Mobiliário da nova sala',2],['Instalação elétrica da nova sala',2]
+  ],
+  porqueCesto:['Chega todo mês (ou é anual, dividido por 12), com ou sem paciente.','Só aparece quando há atendimento e cresce com ele.','Gasto para montar ou ampliar a capacidade, que se paga ao longo do tempo.'],
+  /* duelos: o gabarito é sempre calculado aqui, nunca digitado. melhor = 'menor' | 'maior' */
+  duelos:[
+    { crit:'Payback mais rápido', melhor:'menor', gera:R => { const i = R(20,60)*1000, m = R(20,60)*100; return { txt:['Investimento ' + brl(i), 'Margem de ' + brl(m) + ' por mês'], v:i/m, conta:brl(i) + ' ÷ ' + brl(m) + ' = ' + f(i/m,1) + ' meses' }; } },
+    { crit:'Menor custo por atendimento', melhor:'menor', gera:R => { const fx = R(80,240)*100, n = R(20,60)*10, v = R(10,60); return { txt:['Fixo ' + brl(fx), n + ' atendimentos', 'Variável ' + brl(v) + ' cada'], v:fx/n+v, conta:brl(fx) + ' ÷ ' + n + ' + ' + brl(v) + ' = ' + brl(fx/n+v) }; } },
+    { crit:'Maior margem de contribuição', melhor:'maior', gera:R => { const p = R(12,40)*10, v = R(2,10)*10, c = R(2,6); const m = p*(1-c/100)-v; return { txt:['Preço ' + brl(p), 'Variável ' + brl(v), 'Cartão ' + c + '%'], v:m, conta:brl(p) + ' − ' + c + '% − ' + brl(v) + ' = ' + brl(m) }; } },
+    { crit:'Menor total pago', melhor:'menor', gera:R => { const n = R(4,12), p = R(10,40)*100, e = R(0,8)*500; return { txt:['Entrada ' + brl(e), n + ' parcelas de ' + brl(p)], v:e+n*p, conta:brl(e) + ' + ' + n + ' × ' + brl(p) + ' = ' + brl(e+n*p) }; } },
+    { crit:'Menos atendimentos para empatar', melhor:'menor', gera:R => { const fx = R(10,40)*1000, m = R(8,20)*10; return { txt:['Fixo ' + brl(fx), 'Margem ' + brl(m) + ' por atendimento'], v:Math.ceil(fx/m), conta:brl(fx) + ' ÷ ' + brl(m) + ' = ' + Math.ceil(fx/m) }; } },
+    { crit:'Menor necessidade de capital de giro', melhor:'menor', gera:R => { const a = R(50,120), e = R(10,40), fo = R(10,45); return { txt:['A receber ' + a + ' mil', 'Estoque ' + e + ' mil', 'Fornecedores ' + fo + ' mil'], v:a+e-fo, conta:a + ' + ' + e + ' − ' + fo + ' = ' + (a+e-fo) + ' mil' }; } }
+  ]
+};
+/* guarda-roupa: peças desenhadas sobre o mascote (mesmo viewBox 0 0 120 120) */
+const ROUPAS = [
+  { id:'bone', nome:'Boné', slot:'cabeca', preco:30, svg:'<path d="M36 40Q38 20 60 20T84 40Z" fill="#1B7F96" stroke="#13606F" stroke-width="2"/><path d="M80 40h22q-4 8-22 4z" fill="#13606F"/>' },
+  { id:'capelo', nome:'Capelo', slot:'cabeca', preco:60, svg:'<path d="M60 12l34 13-34 13-34-13z" fill="#1D2433"/><path d="M42 33v9q18 9 36 0v-9l-18 7z" fill="#1D2433"/><path d="M90 26v16" stroke="#E8A317" stroke-width="2.5"/><circle cx="90" cy="44" r="3.5" fill="#E8A317"/>' },
+  { id:'coroa', nome:'Coroa', slot:'cabeca', preco:120, svg:'<path d="M40 38l-4-24 14 11 10-17 10 17 14-11-4 24z" fill="#F2C230" stroke="#B57A08" stroke-width="2" stroke-linejoin="round"/>' },
+  { id:'oculos', nome:'Óculos', slot:'rosto', preco:25, svg:'<g fill="none" stroke="#1D2433" stroke-width="3"><circle cx="44" cy="65" r="13"/><circle cx="76" cy="65" r="13"/><path d="M57 63h6M31 63l-9-4M89 63l9-4"/></g>' },
+  { id:'monoculo', nome:'Monóculo', slot:'rosto', preco:45, svg:'<circle cx="76" cy="65" r="14" fill="none" stroke="#B57A08" stroke-width="3.5"/><path d="M87 74q10 14 4 34" fill="none" stroke="#B57A08" stroke-width="1.8"/>' },
+  { id:'gravata', nome:'Gravata-borboleta', slot:'pescoco', preco:35, svg:'<path d="M60 108l-17-9v19zM60 108l17-9v19z" fill="#B8344F" stroke="#7A1F33" stroke-width="1.6"/><circle cx="60" cy="108" r="4.5" fill="#7A1F33"/>' },
+  { id:'jaleco', nome:'Estetoscópio', slot:'pescoco', preco:50, svg:'<path d="M36 100q0 20 24 18t24-18" fill="none" stroke="#1D2433" stroke-width="3.5" stroke-linecap="round"/><circle cx="84" cy="98" r="5.5" fill="#C9D3DA" stroke="#1D2433" stroke-width="2"/>' }
+];
+
+/* ===== Estado das novidades (carrega antes do game.js) ===== */
+const MGIDS = ['relampago', 'pares', 'classifique', 'valemais'];
+const xNum = (x, hi) => { x = Math.floor(Number(x)); return isFinite(x) ? Math.min(hi, Math.max(0, x)) : 0; };
+const xDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+function extraBlank(){ return { tem:[], usa:{}, mg:{}, dia:{}, pago:{}, mis:{} }; }
+function extraSan(o){
+  const s = extraBlank(); if (!o || typeof o !== 'object') return s;
+  const ids = ROUPAS.map(r => r.id);
+  s.tem = ids.filter(id => Array.isArray(o.tem) && o.tem.includes(id));
+  ROUPAS.forEach(r => { if (o.usa && o.usa[r.slot] === r.id && s.tem.includes(r.id)) s.usa[r.slot] = r.id; });
+  MGIDS.forEach(g => { const x = (o.mg || {})[g]; if (x) s.mg[g] = { best:xNum(x.best, 999), stars:xNum(x.stars, 3), plays:xNum(x.plays, 1e6) }; });
+  Object.keys(o.dia || {}).filter(xDay).sort().slice(-30).forEach(k => { const d = o.dia[k] || {}; s.dia[k] = {}; MGIDS.forEach(g => { if (d[g]) s.dia[k][g] = { xp:xNum(d[g].xp, 30), played:!!d[g].played }; }); });
+  MGIDS.forEach(g => [2, 3].forEach(n => { if (o.pago && o.pago[g + n] === true) s.pago[g + n] = true; }));
+  Object.keys(o.mis || {}).filter(xDay).sort().slice(-60).forEach(k => { if (o.mis[k]) s.mis[k] = true; });
+  return s;
+}
+function extraMerge(a, b, bNewer){
+  a = a || extraBlank(); b = b || extraBlank(); const o = extraBlank();
+  o.tem = ROUPAS.map(r => r.id).filter(id => a.tem.includes(id) || b.tem.includes(id));
+  o.usa = Object.assign({}, (bNewer ? b : a).usa);
+  MGIDS.forEach(g => { const x = a.mg[g], y = b.mg[g]; if (x || y) o.mg[g] = { best:Math.max((x || {}).best || 0, (y || {}).best || 0), stars:Math.max((x || {}).stars || 0, (y || {}).stars || 0), plays:Math.max((x || {}).plays || 0, (y || {}).plays || 0) }; });
+  new Set([...Object.keys(a.dia), ...Object.keys(b.dia)]).forEach(k => { o.dia[k] = {}; MGIDS.forEach(g => { const x = (a.dia[k] || {})[g], y = (b.dia[k] || {})[g]; if (x || y) o.dia[k][g] = { xp:Math.max((x || {}).xp || 0, (y || {}).xp || 0), played:!!((x || {}).played || (y || {}).played) }; }); });
+  o.pago = Object.assign({}, a.pago, b.pago); o.mis = Object.assign({}, a.mis, b.mis);
+  return o;
+}
+/* st.coins = moedas já ganhas; o saldo desconta as peças compradas (assim juntar dois aparelhos nunca devolve nem duplica moedas) */
+const saldo = () => Math.max(0, st.coins - ROUPAS.filter(r => st.extra.tem.includes(r.id)).reduce((a, r) => a + r.preco, 0));
+function roupaSvg(){ return ROUPAS.filter(r => st && st.extra && st.extra.usa[r.slot] === r.id).map(r => '<g class="roupa">' + r.svg + '</g>').join(''); }
+
 /* =====================================================================
    Gestor: a jornada — Parte B (7 regiões, semanas 1 a 7 do curso)
    ===================================================================== */
@@ -3429,7 +3593,7 @@ function curRegion(){ return REGIONS.find(r => !bossWon(r.id)) || null; }
 /* ---------- estado ---------- */
 const LS = 'jogo-gestor-v1';
 const LITE = true;
-function blank(){ return { v:1, app:'jogo-gestor', xp:0, coins:0, rxp:{}, items:{}, phases:{}, boss:{}, heal:{}, days:{}, les:{}, settings:{ sound:true }, created:Date.now(), updatedAt:0 }; }
+function blank(){ return { v:1, app:'jogo-gestor', xp:0, coins:0, rxp:{}, items:{}, phases:{}, boss:{}, heal:{}, days:{}, les:{}, settings:{ sound:true }, extra:extraBlank(), created:Date.now(), updatedAt:0 }; }
 const num = (x, lo, hi, d) => { x = Number(x); return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
 function sanitize(o){
   const s = blank(); if (!o || typeof o !== 'object') return s;
@@ -3442,6 +3606,7 @@ function sanitize(o){
   Object.keys(o.days || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) s.days[k] = { n:Math.round(num((o.days[k] || {}).n, 0, 1e6, 0)), pat:!!(o.days[k] || {}).pat }; });
   /* lições vistas: quantas vezes cada uma foi aberta (opcional; estado antigo sem 'les' continua válido) */
   if (o.les && typeof o.les === 'object' && !Array.isArray(o.les)) Object.keys(o.les).forEach(k => { if (/^r[1-7]:p[1-4]$/.test(k)) s.les[k] = Math.round(num(o.les[k], 0, 999, 0)); });
+  s.extra = extraSan(o.extra);
   s.settings.sound = !(o.settings && o.settings.sound === false);
   return s;
 }
@@ -3453,6 +3618,7 @@ function merge(a, b){
   new Set([...Object.keys(a.phases), ...Object.keys(b.phases)]).forEach(k => { const x = a.phases[k] || { stars:0, plays:0 }, y = b.phases[k] || { stars:0, plays:0 }; o.phases[k] = { stars:Math.max(x.stars, y.stars), plays:Math.max(x.plays, y.plays) }; });
   new Set([...Object.keys(a.boss), ...Object.keys(b.boss)]).forEach(k => { const x = a.boss[k] || {}, y = b.boss[k] || {}; const won = !!(x.won || y.won); o.boss[k] = { won, tries:Math.max(x.tries || 0, y.tries || 0), needHeal:won ? false : !!(x.needHeal || y.needHeal), best:Math.max(x.best || 0, y.best || 0) }; });
   new Set([...Object.keys(a.les || {}), ...Object.keys(b.les || {})]).forEach(k => { o.les[k] = Math.max((a.les || {})[k] || 0, (b.les || {})[k] || 0); });
+  o.extra = extraMerge(a.extra, b.extra, b.updatedAt > a.updatedAt);
   o.heal = (a.updatedAt >= b.updatedAt ? a : b).heal;
   new Set([...Object.keys(a.days), ...Object.keys(b.days)]).forEach(k => { o.days[k] = { n:Math.max((a.days[k] || {}).n || 0, (b.days[k] || {}).n || 0), pat:!!((a.days[k] || {}).pat || (b.days[k] || {}).pat) }; });
   o.settings = (a.updatedAt >= b.updatedAt ? a : b).settings; o.updatedAt = Math.max(a.updatedAt, b.updatedAt);
@@ -3551,7 +3717,7 @@ function lino(mood, cls){
     '<path d="M30 102 Q60 116 90 102 L92 112 Q60 124 28 112 Z" fill="#1B7F96" stroke="#13606F" stroke-width="1.6"/>' +
     (m === 'cheer' ? [[8,34],[112,40],[60,6]].map((p, i) => '<path class="brilho" style="animation-delay:' + (i * .3) + 's" d="M' + p[0] + ' ' + (p[1] - 8) + 'l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#E8A317"/>').join('') : '') +
     (m === 'sad' ? '<path class="lagrima" d="M36 76 q5 8 0 11 q-5 -3 0 -11z" fill="#4DB6CC"/>' : '') +
-    '</svg>';
+    roupaSvg() + '</svg>';
 }
 /* rosto comum dos chefes: olhos brancos com pupilas vermelhas (bravo ou machucado) */
 function bossEyes(lx, rx, y, angry, dark){
@@ -3793,7 +3959,7 @@ function renderPerfil(){
     '<p class="msg" id="bkMsg" aria-live="polite"></p><div id="bkText"></div></div>';
   h += '<div class="card" id="offCard"><h2>Uso sem internet</h2><div id="offPanel">' + offHtml() + '</div></div>';
   h += '<div class="card"><h2>' + (LITE ? 'Jogo completo' : 'Versão leve (Parte A)') + '</h2><p class="sub" style="margin:0 0 10px">' + (LITE ? 'Esta é a versão leve, só com a primeira região. O jogo completo usa o mesmo progresso.' : 'Só a primeira região, em um ícone separado. Usa o mesmo progresso deste jogo.') + '</p><a class="btn ghost" style="text-decoration:none;width:100%" href="' + (LITE ? '../' : 'a/') + '">' + (LITE ? 'Abrir o jogo completo' : 'Abrir a versão leve') + '</a></div>';
-  h += '<div class="card"><h2>Sobre o jogo</h2><p class="sub" style="margin:0">Parte B + lições do projeto paralelo ao curso “Gestão financeira da clínica”. As perguntas vêm das semanas 1 a 7 do curso, com valores fictícios. O progresso do jogo é separado do progresso do curso. Feito com IA e sem revisão de especialista: confirme decisões reais com o seu contador.</p></div>';
+  h += '<div class="card"><h2>Sobre o jogo</h2><p class="sub" style="margin:0">Jogo paralelo ao curso “Gestão financeira da clínica”, com lições, chefes e treinos. As perguntas vêm das semanas 1 a 7 do curso, com valores fictícios. O progresso do jogo é separado do progresso do curso. Feito com IA e sem revisão de especialista: confirme decisões reais com o seu contador.</p></div>';
   h += '<div class="card"><h2>Recomeçar</h2><p class="sub">Apaga todo o progresso do jogo neste aparelho.</p><div id="resetBox"><button class="btn ghost small" data-act="reset1">Recomeçar do zero</button></div></div>';
   $('#v-perfil').innerHTML = '<div class="wrap">' + h + '</div>';
 }
@@ -3891,7 +4057,7 @@ function arena(){
 }
 function renderQ(){
   const it = S.list[S.i], q = it.q; S.sel = null; S.hinted = false;
-  const label = S.mode === 'phase' ? 'Fase ' + S.n + ' · ' + S.title : (S.mode === 'boss' ? 'Chefe · acerte para atacar' : (S.mode === 'heal' ? 'Treino de cura · sem perder nada' : 'Patrulha diária'));
+  const label = S.mode === 'phase' ? 'Fase ' + S.n + ' · ' + S.title : (S.mode === 'boss' ? 'Chefe · acerte para atacar' : (S.mode === 'heal' ? 'Treino de cura · sem perder nada' : (S.mode === 'missao' ? 'Missão de 5 minutos' : 'Patrulha diária')));
   let body = '<p class="phead">' + escA(label) + '</p>';
   if (q.type === 'mc'){
     body += '<div class="qgrid"><div><p class="qtext" id="qt">' + q.q + '</p></div><div><div class="opts" role="group" aria-labelledby="qt">' +
@@ -4034,6 +4200,8 @@ function finish(){
   } else if (S.mode === 'patrol'){
     const k = dayKey(), dd = st.days[k] || (st.days[k] = { n:0, pat:false }), coins = dd.pat ? 0 : 5; dd.pat = true; st.coins += coins; save(); SFX.win();
     resultScreen({ title:'Patrulha feita!', coins, acc:right + '/' + tot, text:(S.nDue ? pl(S.nDue, 'revisão vencida foi recuperada', 'revisões vencidas foram recuperadas') + '. ' : '') + 'Os atributos ficam fortes quando você revisa na data certa.' + (coins ? '' : ' Moedas da Patrulha: 1 vez por dia.'), btn:'Voltar ao mapa' });
+  } else if (S.mode === 'missao'){
+    missaoFim();
   } else if (S.mode === 'heal'){
     st.boss[S.r] = Object.assign(st.boss[S.r] || {}, { needHeal:false }); st.heal[S.r] = []; save(); SFX.win();
     resultScreen({ title:'Curado!', coins:0, acc:right + '/' + tot, text:'Você refez os erros da última luta. Agora está pronto para enfrentar o chefe de novo.', btn:'Voltar ao mapa',
@@ -4098,7 +4266,7 @@ function renderLesson(){
   h += '<div class="row lcover"><button type="button" class="btn ghost small" data-act="les-cover">Cobrir tudo</button></div>';
   if (q.note) h += '<div class="lnote">' + lino('happy', 'sm') + '<div><strong>Nota do Lino</strong>' + escA(q.note) + '</div></div>';
   h += '</div></div></div><div class="lbar"><div class="inner"><button type="button" class="btn ghost" data-act="les-prev"' + (LN.i === 0 ? ' disabled' : '') + '>Anterior</button>' +
-    '<button type="button" class="btn' + (last ? ' gold' : '') + '" data-act="' + (last ? 'les-start' : 'les-next') + '">' + (last ? (canStart ? 'Começar a fase' : 'Concluir') : 'Próximo') + '</button></div></div>';
+    '<button type="button" class="btn' + (last ? ' gold' : '') + '" data-act="' + (last ? 'les-start' : 'les-next') + '">' + (last ? (LN.from === 'missao' ? 'Responder 3 perguntas' : canStart ? 'Começar a fase' : 'Concluir') : 'Próximo') + '</button></div></div>';
   $('#lesson').innerHTML = h;
 }
 function lessonGo(d){
@@ -4121,6 +4289,7 @@ function lessonLeave(startIt){
   if (!LN) return; const L0 = LN; LN = null;
   document.body.classList.remove('lessoning'); $('#lesson').hidden = true; $('#lesson').innerHTML = '';
   const r = RBY[L0.r];
+  if (L0.from === 'missao'){ if (startIt) return missaoQuiz(L0.r, L0.n); return go('mapa'); }
   if (startIt && r && phaseUnlocked(r, L0.n) && !(isLite() && L0.r !== 'r1')) startPhase(L0.r, L0.n, true);
   else go(L0.from === 'licoes' ? 'licoes' : 'mapa');
 }
@@ -4177,7 +4346,7 @@ document.addEventListener('click', e => {
   else if (a === 'les-prev') lessonGo(-1);
   else if (a === 'les-next') lessonGo(1);
   else if (a === 'les-start') lessonLeave(true);
-  else if (a === 'les-skip') lessonLeave(!!(LN && LN.from === 'auto'));
+  else if (a === 'les-skip') lessonLeave(!!(LN && (LN.from === 'auto' || LN.from === 'missao')));
   else if (a === 'expand' || a === 'collapse'){ EXPANDED[b.dataset.r] = a === 'expand'; renderMap(); const el = document.querySelector('section.region[data-r="' + b.dataset.r + '"]'); if (el) el.scrollIntoView({ block:'nearest' }); }
   else if (a === 'opt') selectOpt(+b.dataset.k);
   else if (a === 'check') check(false);
@@ -4468,11 +4637,17 @@ const FX = (function(){
     x.className = 'fxscene ' + cls + ' fx-' + n; x.setAttribute('aria-hidden', 'true'); x.innerHTML = f();
     return x;
   }
+  function curar(x, rid){   // a região ganha cor conforme as fases e o chefe são vencidos
+    const r = RBY[rid]; if (!r) return;
+    const feitas = r.phases.filter(p => (st.phases[rid + ':p' + p.n] || {}).stars > 0).length;
+    x.style.setProperty('--cura', ((feitas + (bossWon(rid) ? 1 : 0)) / (r.phases.length + 1)).toFixed(2));
+    x.insertAdjacentHTML('beforeend', '<i class="fx-nevoa"></i>');
+  }
   function mapa(){
     document.querySelectorAll('#v-mapa .region[data-r]').forEach(s => {
       if (s.querySelector(':scope > .fxscene')) return;
       const x = el(s.dataset.r, 'fx-banner'); if (!x) return;
-      s.classList.add('has-fx'); s.insertBefore(x, s.firstChild);
+      s.classList.add('has-fx'); curar(x, s.dataset.r); s.insertBefore(x, s.firstChild);
     });
     watch();
   }
@@ -4486,7 +4661,7 @@ const FX = (function(){
   function partida(){
     const p = document.querySelector('#play > .play'); if (!p || p.querySelector(':scope > .fxscene')) return;
     const rid = (typeof S !== 'undefined' && S && S.r) || null; if (!rid) return;
-    const x = el(rid, 'fx-top'); if (x) p.insertBefore(x, p.firstChild);
+    const x = el(rid, 'fx-top'); if (x){ curar(x, rid); p.insertBefore(x, p.firstChild); }
   }
   return { mapa, partida, SCENES };
 })();
@@ -4495,6 +4670,212 @@ const FX = (function(){
   liga('v-mapa', FX.mapa);
   liga('play', FX.partida);
 })();
+
+/* ===== Missão de 5 minutos, minijogos, guarda-roupa, mudo e chefes (motor: sem texto de tema além do que está em treino.js) ===== */
+let MG = null;
+const mgDay = (g) => { const k = dayKey(); const d = st.extra.dia[k] || (st.extra.dia[k] = {}); return d[g] || (d[g] = { xp:0, played:false }); };
+const mgRec = g => st.extra.mg[g] || (st.extra.mg[g] = { best:0, stars:0, plays:0 });
+const R_ = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* ---- topo: saldo e botão de som ---- */
+const spk = on => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9l6 6M22 9l-6 6"/>') + '</svg>';
+const muteBtn = () => '<button type="button" class="mute" data-mg="mute" aria-pressed="' + !st.settings.sound + '" aria-label="' + (st.settings.sound ? 'Desligar sons' : 'Ligar sons') + '">' + spk(st.settings.sound) + '</button>';
+const _hud = renderHud;
+renderHud = function(){
+  _hud();
+  const c = document.querySelector('#hud-stats .stat:nth-child(3)');
+  if (c){ c.setAttribute('aria-label', saldo() + ' moedas'); c.lastChild.textContent = saldo(); }
+  $('#hud-stats').insertAdjacentHTML('beforeend', muteBtn());
+};
+const _top = topBar;
+topBar = function(){ return _top().replace('</div><div id="quitBox">', muteBtn() + '</div><div id="quitBox">'); };
+
+/* ---- missão de 5 minutos: lição + 3 perguntas ---- */
+function missaoAlvo(){
+  const r = curRegion() || REGIONS[REGIONS.length - 1];
+  if (isLite() && r.id !== 'r1') return { r:REGIONS[0], p:REGIONS[0].phases[3] };
+  const p = r.phases.find(x => !(st.phases[r.id + ':p' + x.n] || {}).stars) || r.phases[r.phases.length - 1];
+  return { r, p };
+}
+function missaoStart(){
+  const a = missaoAlvo();
+  if (lessonAvail(a.r.id, a.p.n) && openLesson(a.r.id, a.p.n, 'missao')) return;
+  missaoQuiz(a.r.id, a.p.n);
+}
+function missaoQuiz(rid, n){
+  const p = RBY[rid].phases.find(x => x.n === n);
+  const due = dueList().filter(q => !isLite() || q.rg === 'r1').sort((a, b) => st.items[a.id].b - st.items[b.id].b).slice(0, 2);
+  const novas = pickLevel(rid, p.lv, 5).filter(q => !due.includes(q)).slice(0, 3 - due.length);
+  S = { mode:'missao', r:rid, title:'Missão de 5 minutos', list:due.concat(novas).map(q => mkItem(q)), i:0, log:[], xp:0 };
+  openPlay();
+}
+function missaoFim(){
+  const k = dayKey(), right = S.log.filter(l => l.res !== 'wrong').length, tot = S.log.length;
+  const paga = !st.extra.mis[k] && right > 0;
+  if (paga){ st.extra.mis[k] = true; st.coins += 5; }
+  save(); SFX.win(); if (paga) confetti();
+  resultScreen({ title:'Missão cumprida!', coins:paga ? 5 : 0, acc:right + '/' + tot, text:'Uma lição e ' + tot + ' perguntas, com começo e fim. ' + (paga ? '' : right ? 'O bônus da missão vale 1 vez por dia.' : 'O bônus pede pelo menos um acerto.'), btn:'Voltar ao mapa' });
+}
+const _map = renderMap;
+renderMap = function(){
+  _map();
+  const d = document.querySelector('#v-mapa .daily'); if (!d) return;
+  const feita = !!st.extra.mis[dayKey()];
+  d.closest('.card').insertAdjacentHTML('afterend', '<div class="card missao"><h2>Missão de 5 minutos</h2><p class="sub">1 lição e 3 perguntas. ' + (feita ? '<strong>Bônus de hoje recebido.</strong>' : 'Bônus de 5 moedas.') + '</p><button type="button" class="btn ' + (feita ? 'ghost' : 'gold') + '" data-mg="missao">' + (feita ? 'Fazer outra' : 'Começar missão') + '</button></div>');
+};
+
+/* ---- guarda-roupa ---- */
+function guardaHtml(){
+  let h = '<div class="card guarda"><h2>Guarda-roupa da Lino</h2><div class="vitrine">' + lino('happy', 'grande') + '<p class="sub">Você tem <strong>' + saldo() + '</strong> moedas. As peças são só enfeite.</p></div><div class="pecas">';
+  ROUPAS.forEach(r => {
+    const tem = st.extra.tem.includes(r.id), usa = st.extra.usa[r.slot] === r.id;
+    h += '<button type="button" class="peca' + (usa ? ' usa' : '') + '" data-mg="peca" data-id="' + r.id + '" aria-pressed="' + usa + '"' + (!tem && saldo() < r.preco ? ' disabled' : '') + '><svg viewBox="' + ({ cabeca:'22 6 80 46', rosto:'18 46 84 66', pescoco:'30 90 62 40' })[r.slot] + '" aria-hidden="true">' + r.svg + '</svg><span>' + r.nome + '</span><small>' + (usa ? 'Vestindo · tirar' : tem ? 'Vestir' : r.preco + ' moedas') + '</small></button>';
+  });
+  return h + '</div></div>';
+}
+function peca(id){
+  const r = ROUPAS.find(x => x.id === id); if (!r) return;
+  if (!st.extra.tem.includes(id)){ if (saldo() < r.preco) return; st.extra.tem.push(id); st.extra.usa[r.slot] = id; SFX.win(); }
+  else { st.extra.usa[r.slot] = st.extra.usa[r.slot] === id ? '' : id; SFX.tap(); }
+  save(); renderHud(); renderHero();
+  const b = document.querySelector('.peca[data-id="' + id + '"]'); if (b) try { b.focus({ preventScroll:false }); } catch (e) {}
+}
+const _hero = renderHero;
+renderHero = function(){
+  const y = window.scrollY; _hero();
+  const w = document.querySelector('#v-heroi .wrap'); if (!w) return;
+  w.querySelectorAll('.msg').forEach(m => { if (/loja na Parte D/.test(m.textContent)) m.textContent = 'As moedas compram peças no guarda-roupa. Dicas são sempre grátis.'; });
+  w.firstElementChild.insertAdjacentHTML('afterend', guardaHtml()); window.scrollTo(0, y);
+};
+
+/* ---- Treino (minijogos) ---- */
+const MGDESC = { relampago:'Verdade ou mito, em 45 segundos.', pares:'Ligue cada conceito à sua definição.', classifique:'Separe os gastos em três cestos.', valemais:'Faça a conta e escolha a melhor proposta.' };
+function renderTreino(){
+  const k = dayKey(), d = st.extra.dia[k] || {};
+  let h = '<div class="card"><h2>Treino</h2><p class="sub">Partidas de 1 a 2 minutos. Valem XP e moedas com limite por dia e não mexem na meta, na sequência nem na revisão.</p></div>';
+  MGIDS.forEach(g => {
+    const r = st.extra.mg[g] || {}, x = (d[g] || {}).xp || 0;
+    h += '<div class="card mgcard"><h2>' + TREINO.nomes[g] + '</h2><p class="sub">' + MGDESC[g] + '</p>' + (g === 'relampago' ? '<p class="msg">Recorde: ' + (r.best || 0) + '</p>' : '') + starsHtml(r.stars || 0) + '<p class="msg">XP de hoje: ' + x + '/30</p><button type="button" class="btn" data-mg="start" data-g="' + g + '">Jogar</button></div>';
+  });
+  $('#v-treino').innerHTML = '<div class="wrap">' + h + '</div>';
+}
+function mgStop(){ if (MG && MG.tick) clearInterval(MG.tick); if (MG) clearTimeout(MG.wait); MG = null; }
+VIEWS.push('treino');
+if (isLite()){ const t = document.querySelector('nav.tabs [data-tab="treino"]'); if (t) t.remove(); document.querySelector('nav.tabs .wrap').style.gridTemplateColumns = 'repeat(4,1fr)'; }
+const _go = go;
+go = function(v){ mgStop(); _go(v); if (v === 'treino') renderTreino(); };
+function mgScreen(body){
+  $('#play').innerHTML = '<div class="play mg"><div class="ptop"><button type="button" class="xbtn" data-mg="sair" aria-label="Sair do treino">✕</button><div class="mgtop">' + TREINO.nomes[MG.g] + ' <span id="mgInfo"></span></div>' + muteBtn() + '</div>' + body + '</div>';
+}
+function mgStart(g){
+  mgStop(); S = null; closeSheet(); clearFx();
+  LN = null; $('#lesson').hidden = true; document.body.classList.remove('lessoning'); document.body.classList.add('playing'); VIEWS.forEach(x => { $('#v-' + x).hidden = true; }); $('#play').hidden = false;
+  MG = { g, ok:0, n:0, i:0, erros:[], lock:false };
+  if (g === 'relampago'){
+    MG.list = shuffle(TREINO.vf.slice()); MG.left = 45000; MG.last = performance.now(); relQ();
+    MG.tick = setInterval(() => { const t = performance.now(); if (!document.hidden) MG.left -= Math.min(t - MG.last, 500); MG.last = t; const e = $('#mgInfo'); if (e) e.textContent = '· ' + Math.max(0, Math.ceil(MG.left / 1000)) + ' s · ' + MG.ok + ' pts'; if (MG.left <= 0) mgEnd(); }, 200);
+  } else if (g === 'pares'){ MG.set = pick(TREINO.pares); MG.L = shuffle([0,1,2,3,4]); MG.Rr = shuffle([0,1,2,3,4]); MG.sel = null; MG.done = []; MG.miss = []; paresQ(); }
+  else if (g === 'classifique'){ const by = [0,1,2].map(c => shuffle(TREINO.itens.filter(x => x[1] === c))); MG.list = shuffle(by[0].slice(0,4).concat(by[1].slice(0,3), by[2].slice(0,3))); clsQ(); }
+  else { MG.list = shuffle(TREINO.duelos.map((_, i) => i).concat(shuffle(TREINO.duelos.map((_, i) => i)).slice(0, 2))); duelQ(); }
+  window.scrollTo(0, 0);
+}
+function relQ(){
+  if (MG.i >= MG.list.length){ MG.list = shuffle(MG.list); MG.i = 0; }
+  MG.lock = false;
+  mgScreen('<p class="qtext mgq">' + escA(MG.list[MG.i].t) + '</p><div class="mgbig"><button type="button" class="btn okb" data-mg="vf" data-v="1">✓ Verdade</button><button type="button" class="btn badb" data-mg="vf" data-v="0">✗ Mito</button></div><p class="mgfb" aria-live="polite"></p>');
+  $('#mgInfo').textContent = '· ' + Math.ceil(MG.left / 1000) + ' s · ' + MG.ok + ' pts';
+}
+function fb(ok, extra){ const e = $('.mgfb'); if (e){ e.className = 'mgfb ' + (ok ? 'ok' : 'no'); e.innerHTML = lino(ok ? 'cheer' : 'sad', 'sm') + '<span><strong>' + (ok ? '✓ Acertou' : '✗ Não foi') + '</strong>' + (extra ? '<br>' + extra : '') + '</span>'; } (ok ? SFX.ok : SFX.bad)(); }
+function vfAns(v){
+  if (!MG || MG.lock) return; MG.lock = true;
+  const q = MG.list[MG.i], ok = !!v === !!q.v; MG.n++; if (ok) MG.ok++; else MG.erros.push('<strong>' + escA(q.t) + '</strong> ' + (q.v ? 'Verdade.' : 'Mito.') + ' ' + escA(q.why));
+  fb(ok); MG.i++; MG.wait = setTimeout(() => { if (MG) relQ(); }, 650);
+}
+function paresQ(){
+  const col = (ord, side) => ord.map(i => { const done = MG.done.includes(i); return '<button type="button" class="par' + (done ? ' feito' : '') + (side === 'L' && MG.sel === i ? ' sel' : '') + '" data-mg="par" data-s="' + side + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + (done ? '✓ ' : '') + escA(MG.set[i][side === 'L' ? 0 : 1]) + '</button>'; }).join('');
+  mgScreen('<p class="phead">Toque num item da esquerda e depois no par dele</p><div class="pares"><div>' + col(MG.L, 'L') + '</div><div>' + col(MG.Rr, 'R') + '</div></div><p class="mgfb" aria-live="polite"></p>');
+  $('#mgInfo').textContent = '· ' + MG.done.length + '/5';
+}
+function parTap(side, i){
+  if (!MG) return;
+  if (side === 'L'){ MG.sel = i; SFX.tap(); paresQ(); return; }
+  if (MG.sel == null){ const e = $('.mgfb'); if (e) e.textContent = 'Comece pela coluna da esquerda.'; return; }
+  const ok = MG.sel === i, a = MG.sel; MG.sel = null;
+  if (ok) MG.done.push(a); else if (!MG.miss.includes(a)){ MG.miss.push(a); MG.erros.push('<strong>' + escA(MG.set[a][0]) + '</strong>: ' + escA(MG.set[a][1])); }
+  if (!ok) MG.n++;
+  if (MG.done.length === 5){ MG.ok = 5 - MG.miss.length; (SFX.ok)(); return mgEnd(); }
+  paresQ(); fb(ok);
+}
+function clsQ(){
+  MG.lock = false;
+  mgScreen('<p class="phead">Item ' + (MG.i + 1) + ' de ' + MG.list.length + '</p><p class="qtext mgq">' + escA(MG.list[MG.i][0]) + '</p><div class="mgbig cestos">' + TREINO.cestos.map((c, k) => '<button type="button" class="btn ghost" data-mg="cesto" data-v="' + k + '">' + c + '</button>').join('') + '</div><p class="mgfb" aria-live="polite"></p>');
+}
+function cesto(v){
+  if (!MG || MG.lock) return; MG.lock = true;
+  const it = MG.list[MG.i], ok = v === it[1]; MG.n++; if (ok) MG.ok++; else MG.erros.push('<strong>' + escA(it[0]) + '</strong> → ' + TREINO.cestos[it[1]] + '. ' + TREINO.porqueCesto[it[1]]);
+  fb(ok, ok ? '' : 'É ' + TREINO.cestos[it[1]] + '.'); MG.wait = setTimeout(() => { if (!MG) return; MG.i++; if (MG.i >= MG.list.length) mgEnd(); else clsQ(); }, ok ? 650 : 1500);
+}
+function duelo(t){
+  const d = TREINO.duelos[t]; let a, b, n = 0;
+  do { a = d.gera(R_); b = d.gera(R_); n++; } while (Math.abs(a.v - b.v) < 0.08 * Math.max(Math.abs(a.v), Math.abs(b.v)) && n < 200);
+  const win = (d.melhor === 'menor' ? a.v < b.v : a.v > b.v) ? 0 : 1;
+  return { d, o:[a, b], win };
+}
+function duelQ(){
+  MG.lock = false; const q = MG.q = duelo(MG.list[MG.i]);
+  mgScreen('<p class="phead">Duelo ' + (MG.i + 1) + ' de ' + MG.list.length + '</p><p class="qtext mgq">' + q.d.crit + '</p><div class="duelo">' + q.o.map((o, k) => '<button type="button" class="prop" data-mg="duelo" data-v="' + k + '"><strong>Proposta ' + 'AB'[k] + '</strong>' + o.txt.map(x => '<span>' + x + '</span>').join('') + '</button>').join('') + '</div>' + calcSlotHtml() + '<p class="mgfb" aria-live="polite"></p><div id="mgNext"></div>');
+  calcNewQuestion();
+}
+function dueloAns(v){
+  if (!MG || MG.lock) return; MG.lock = true;
+  const q = MG.q, ok = v === q.win; MG.n++; if (ok) MG.ok++; else MG.erros.push('<strong>' + q.d.crit + '.</strong> A: ' + q.o[0].conta + '. B: ' + q.o[1].conta + '.');
+  $$('.prop').forEach((b, k) => { b.disabled = true; if (k === q.win) b.classList.add('certa'); else if (k === v) b.classList.add('errada'); });
+  fb(ok, 'A: ' + q.o[0].conta + '<br>B: ' + q.o[1].conta);
+  $('#mgNext').innerHTML = '<button type="button" class="btn" data-mg="prox">Continuar</button>';
+}
+const mgStars = (g, ok, miss) => g === 'relampago' ? (ok >= 15 ? 3 : ok >= 10 ? 2 : ok >= 5 ? 1 : 0)
+  : g === 'pares' ? (miss === 0 ? 3 : miss <= 2 ? 2 : 1)
+  : g === 'classifique' ? (ok === 10 ? 3 : ok >= 8 ? 2 : ok >= 5 ? 1 : 0)
+  : (ok === 8 ? 3 : ok >= 6 ? 2 : ok >= 4 ? 1 : 0);
+function mgEnd(){
+  if (!MG) return; const g = MG.g, ok = MG.ok; if (MG.tick) clearInterval(MG.tick); clearTimeout(MG.wait);
+  const stars = mgStars(g, ok, g === 'pares' ? MG.miss.length : 0), rec = mgRec(g), d = mgDay(g);
+  const xp = Math.min(ok, 30 - d.xp); let coins = 0;
+  if (MG.n > 0 || ok > 0){ if (!d.played && ok > 0){ d.played = true; coins += 3; } }
+  [2, 3].forEach(n => { if (stars >= n && !st.extra.pago[g + n]){ st.extra.pago[g + n] = true; coins += 2; } });
+  d.xp += xp; st.xp += xp; st.coins += coins; rec.plays++; rec.stars = Math.max(rec.stars, stars); const novo = g === 'relampago' && ok > rec.best; if (g === 'relampago') rec.best = Math.max(rec.best, ok);
+  save(); SFX.win(); if (stars === 3) confetti();
+  const erros = MG.erros.slice(0, 5), tot = g === 'relampago' ? ok + '' : g === 'pares' ? ok + '/5' : ok + '/' + MG.list.length;
+  MG.tick = null; MG.lock = true;
+  $('#play').innerHTML = '<div class="play result mg">' + lino(stars >= 2 ? 'cheer' : stars ? 'happy' : 'sad', 'big') + '<h1>' + (stars >= 2 ? 'Mandou bem!' : stars ? 'Bom treino' : 'Tente de novo') + '</h1>' + starsHtml(stars, 'bigstars') + (novo ? '<div class="levelup">Novo recorde!</div>' : '') +
+    '<div class="tiles"><div class="tile xp"><b>+' + xp + '</b><span>XP</span></div><div class="tile co"><b>+' + coins + '</b><span>moedas</span></div><div class="tile ac"><b>' + tot + '</b><span>' + (g === 'relampago' ? 'pontos' : 'acertos') + '</span></div></div>' + (d.xp >= 30 ? '<p class="msg">Teto de XP de hoje neste treino.</p>' : '') +
+    (erros.length ? '<div class="card erros"><h2>Para rever</h2><ul>' + erros.map(e => '<li>' + e + '</li>').join('') + '</ul></div>' : '') +
+    '<div class="row"><button type="button" class="btn" data-mg="start" data-g="' + g + '">Jogar de novo</button></div><div class="row"><button type="button" class="btn ghost" data-mg="sair">Voltar ao Treino</button></div></div>';
+  renderHud(); window.scrollTo(0, 0);
+}
+
+const _les = openLesson;
+openLesson = function(r, n, from){ const okk = _les(r, n, from); if (okk) mgStop(); return okk; };
+const _open = openPlay;
+openPlay = function(){ mgStop(); _open(); };
+
+/* ---- eventos ---- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mg]'); if (!b || b.disabled) return;
+  const a = b.dataset.mg;
+  if (a === 'mute'){ st.settings.sound = !st.settings.sound; save(); $$('.mute').forEach(m => { m.outerHTML = muteBtn(); }); if (st.settings.sound) SFX.ok(); if (view === 'perfil' && !document.body.classList.contains('playing')) renderPerfil(); }
+  else if (a === 'missao') missaoStart();
+  else if (a === 'peca') peca(b.dataset.id);
+  else if (a === 'start') mgStart(b.dataset.g);
+  else if (a === 'sair') go('treino');
+  else if (a === 'vf') vfAns(+b.dataset.v);
+  else if (a === 'par') parTap(b.dataset.s, +b.dataset.i);
+  else if (a === 'cesto') cesto(+b.dataset.v);
+  else if (a === 'duelo') dueloAns(+b.dataset.v);
+  else if (a === 'prox'){ MG.i++; if (MG.i >= MG.list.length) mgEnd(); else { duelQ(); window.scrollTo(0, 0); } }
+});
+/* chefe avança quando ataca */
+new MutationObserver(() => { const sh = $('#sheet'), w = $('#bossWrap'); if (w && S && S.mode === 'boss' && sh.classList.contains('badc')){ w.classList.remove('bate'); void w.offsetWidth; w.classList.add('bate'); } }).observe($('#sheet'), { attributes:true, attributeFilter:['class'] });
 
 go('mapa');
 </script>
