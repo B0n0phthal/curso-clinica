@@ -250,37 +250,45 @@ function renderMap(){
   h += '</div></div>';
   $('#v-mapa').innerHTML = '<div class="wrap">' + h + '</div>';
 }
+/* ===== mapa configurável (tema.js: TEMA.mapa, TEMA.termos, TEMA.cores) ===== */
+const HEX = /^#[0-9a-fA-F]{3,8}$/;
+function mapaCfg(){ return TEMA.mapa || {}; }
+function regCfg(r){ return (mapaCfg().regioes || {})[r.id] || {}; }
+function regStyle(r){ const c = regCfg(r).cor; return c && HEX.test(c) ? ' style="--rc:' + c + '"' : ''; }
+function cenaHtml(r){ const m = regCfg(r), f = (mapaCfg().cenas || {})[m.cena]; return f ? '<div class="cena" aria-hidden="true">' + f(HEX.test(m.cor || '') ? m.cor : '#888888') + '</div>' : ''; }
+function mapaOffs(){ const L = mapaCfg().layout || 'zigzag'; return L === 'reta' || L === 'grade' ? [0, 0, 0, 0, 0] : L === 'serpente' ? [-70, 70, -70, 70, 0] : [0, 64, -10, -72, 0]; }
+function mapaClasses(){ const m = mapaCfg(); return ' lay-' + (m.layout || 'zigzag') + ' nos-' + (m.nos || 'circulo') + (m.trilha ? ' trilha' : ''); }
 function regionHtml(r, i){
   const b = st.boss[r.id] || {}, rs = regionStats(r.id);
   let curSet = false;
-  const offs = [0, 64, -10, -72, 0];
+  const offs = mapaOffs();
   let path = '';
   r.phases.forEach((p, k) => {
     const key = r.id + ':p' + p.n, ps = st.phases[key] || {}, done = ps.stars > 0, open = phaseUnlocked(r, p.n);
     const cur = open && !done && !curSet; if (cur) curSet = true;
     path += '<div class="node-wrap" style="transform:translateX(' + offs[k] + 'px)">' + (cur ? '<span class="startbub">Começar</span>' : '') +
       '<button class="node' + (done ? ' done' : '') + (!open ? ' locked' : '') + (cur ? ' cur' : '') + '" data-act="phase" data-r="' + r.id + '" data-n="' + p.n + '"' + (!open ? ' disabled' : '') + ' aria-label="Fase ' + p.n + ': ' + escA(p.t) + (done ? ', ' + ps.stars + ' estrelas' : (!open ? ', bloqueada' : '')) + '">' +
-      (done ? svgI('check', '', '0 0 24 24') : (!open ? svgI('lock', '', '0 0 24 24').replace('<svg ', '<svg style="fill:currentColor" ') : svgI('star', '', '0 0 24 24').replace('<svg ', '<svg style="fill:#fff" '))) + '</button>' +
-      '<div class="node-l">' + escA(p.t) + '<small>Fase ' + p.n + ' · ' + p.s + '</small>' + (done ? starsHtml(ps.stars) : '') + '</div>' +
+      (done ? svgI('check', '', '0 0 24 24') : (!open ? svgI('lock', '', '0 0 24 24').replace('<svg ', '<svg style="fill:currentColor" ') : svgI(mapaCfg().iconeFase || 'star', '', '0 0 24 24').replace('<svg ', '<svg style="fill:#fff" '))) + '</button>' +
+      '<div class="node-l">' + escA(p.t) + '<small>' + TEMA.termos.fase + ' ' + p.n + ' · ' + p.s + '</small>' + (done ? starsHtml(ps.stars) : '') + '</div>' +
       (open && lessonAvail(r.id, p.n) ? '<button class="btn ghost small lesbtn" data-act="lesson" data-r="' + r.id + '" data-n="' + p.n + '" data-from="mapa" aria-label="Lição da fase ' + p.n + ': ' + escA(p.t) + '">Lição</button>' : '') + '</div>';
   });
   const bOpen = bossUnlocked(r), bCur = bOpen && !b.won && !curSet;
-  path += '<div class="node-wrap">' + (bCur ? '<span class="startbub">' + (b.needHeal ? 'Treino de cura' : 'Chefe!') + '</span>' : '') +
+  path += '<div class="node-wrap">' + (bCur ? '<span class="startbub">' + (b.needHeal ? 'Treino de cura' : TEMA.termos.chefe + '!') + '</span>' : '') +
     '<button class="node boss' + (b.won ? ' done' : '') + (!bOpen ? ' locked' : '') + (bCur ? ' cur' : '') + '" data-act="boss" data-r="' + r.id + '"' + (!bOpen ? ' disabled' : '') + ' aria-label="Chefe: ' + escA(r.boss) + (b.won ? ', vencido' : (!bOpen ? ', bloqueado' : '')) + '">' +
     (bOpen ? bossArt(r.id, '', b.won ? 'hurt' : '').replace('class="bossart ', 'style="width:62px;height:62px" class="') : svgI('lock', '', '0 0 24 24').replace('<svg ', '<svg style="fill:currentColor" ')) + '</button>' +
     '<div class="node-l">' + (bOpen ? escA(r.boss) : 'Chefe da região') + '<small>' + (b.won ? 'Vencido' : (b.needHeal ? 'Faça o treino de cura' : (bOpen ? '5 corações' : 'Vença as 4 fases'))) + '</small></div></div>';
-  return '<section class="region" data-r="' + r.id + '" aria-label="' + escA(r.name) + '"><div class="rhead"><div><div class="rnum">Região ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + ' · nível ' + rs.lvl + '</div></div>' +
+  return '<section class="region' + mapaClasses() + '"' + regStyle(r) + ' data-r="' + r.id + '" aria-label="' + escA(r.name) + '">' + cenaHtml(r) + '<div class="rhead"><div><div class="rnum">' + TEMA.termos.regiao + ' ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + ' · nível ' + rs.lvl + '</div></div>' +
     (b.won ? '<span class="badge won">Conquistada</span>' : '<span class="badge">' + rs.seen + '/' + rs.total + ' vistas</span>') + '</div><div class="path">' + path + '</div>' +
     (b.won ? '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost small" data-act="collapse" data-r="' + r.id + '">Recolher fases</button></div>' : '') + '</section>';
 }
 function compactRegionHtml(r, i){
   const rs = regionStats(r.id);
-  return '<section class="region conq" data-r="' + r.id + '" aria-label="' + escA(r.name) + ', conquistada"><div class="rhead"><div><div class="rnum">Região ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + ' · nível ' + rs.lvl + '</div></div><span class="badge won">Conquistada</span></div>' +
+  return '<section class="region conq"' + regStyle(r) + ' data-r="' + r.id + '" aria-label="' + escA(r.name) + ', conquistada">' + cenaHtml(r) + '<div class="rhead"><div><div class="rnum">' + TEMA.termos.regiao + ' ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + ' · nível ' + rs.lvl + '</div></div><span class="badge won">Conquistada</span></div>' +
     '<div class="row" style="margin-top:12px"><button class="btn ghost small" data-act="expand" data-r="' + r.id + '" aria-expanded="false">Rever fases</button></div></section>';
 }
 function lockedRegionHtml(r, i){
   const prev = REGIONS[i - 1];
-  return '<section class="region locked" data-r="' + r.id + '" aria-label="' + escA(r.name) + ', bloqueada"><div class="rhead"><div><div class="rnum">Região ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + '</div></div><span class="badge">Bloqueada</span></div>' +
+  return '<section class="region locked"' + regStyle(r) + ' data-r="' + r.id + '" aria-label="' + escA(r.name) + ', bloqueada">' + cenaHtml(r) + '<div class="rhead"><div><div class="rnum">' + TEMA.termos.regiao + ' ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2><div class="rattr">Atributo: ' + escA(r.attr) + '</div></div><span class="badge">Bloqueada</span></div>' +
     '<div class="lockrow">' + svgI('lock') + '<span>Vença o chefe ' + (prev ? (prev.art === 'a' ? 'da ' : 'do ') + escA(prev.name) : 'da região anterior') + '</span></div></section>';
 }
 
@@ -641,7 +649,7 @@ function lessonLeave(startIt){
 /* ---------- biblioteca de lições + Método rápido do gestor ---------- */
 function methodHtml(){
   const lite = isLite();
-  let h = '<div class="card pocket"><h2>Método rápido do gestor</h2><p class="sub">Ficha de bolso: um passo por região. Cada passo abre quando você vence o chefe dela.</p>';
+  let h = '<div class="card pocket"><h2>' + escA(TEMA.metodo.titulo) + '</h2><p class="sub">' + escA(TEMA.metodo.sub) + '</p>';
   REGIONS.forEach((r, i) => {
     if (lite && i > 0) return;
     const m = METHOD[i];
@@ -656,7 +664,7 @@ function renderLicoes(){
   REGIONS.forEach((r, i) => {
     if (isLite() && i > 0) return;
     const seen = r.phases.filter(p => lessonSeen(lessonKey(r.id, p.n)) > 0 && lessonAvail(r.id, p.n)).length;
-    h += '<section class="card lreg" data-r="' + r.id + '" aria-label="' + escA(r.name) + '"><div class="rhead"><div><div class="rnum">Região ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2></div><span class="badge' + (seen === 4 ? ' won' : '') + '">' + seen + '/4 vistas</span></div><div class="lrows">';
+    h += '<section class="card lreg" data-r="' + r.id + '" aria-label="' + escA(r.name) + '"><div class="rhead"><div><div class="rnum">' + TEMA.termos.regiao + ' ' + (i + 1) + '</div><h2>' + escA(r.name) + '</h2></div><span class="badge' + (seen === 4 ? ' won' : '') + '">' + seen + '/4 vistas</span></div><div class="lrows">';
     r.phases.forEach(p => {
       const k = lessonKey(r.id, p.n), n = lessonSeen(k), ok = n > 0 && lessonAvail(r.id, p.n);
       h += ok ? '<button type="button" class="lrow" data-act="lesson" data-r="' + r.id + '" data-n="' + p.n + '" data-from="licoes"><span class="lt">' + escA(p.t) + '<small>Fase ' + p.n + ' · ' + p.s + ' · vista ' + pl(n, 'vez', 'vezes') + '</small></span><span class="lgo">Rever</span></button>'

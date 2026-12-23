@@ -59,3 +59,14 @@ window.addEventListener('storage', e => { if (e.key === LS) pullState(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pullState(); });
 window.addEventListener('focus', pullState);
 window.addEventListener('pageshow', pullState);
+
+/* ===== cores do tema (tema.js: TEMA.cores) ===== */
+(function(){
+  const c = TEMA.cores; if (!c) return;
+  const mk = o => Object.keys(o || {}).filter(k => /^[a-z0-9-]+$/.test(k) && /^#[0-9a-fA-F]{3,8}$/.test(o[k])).map(k => '--' + k + ':' + o[k]).join(';');
+  let css = '';
+  if (c.claro) css += ':root{' + mk(c.claro) + '}';
+  if (c.escuro) css += '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){' + mk(c.escuro) + '}}:root[data-theme="dark"]{' + mk(c.escuro) + '}';
+  const st_ = document.createElement('style'); st_.id = 'tema-cores'; st_.textContent = css; document.head.appendChild(st_);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && c.claro && /^#[0-9a-fA-F]{3,8}$/.test(c.claro.bg || '')) m.setAttribute('content', c.claro.bg);
+})();

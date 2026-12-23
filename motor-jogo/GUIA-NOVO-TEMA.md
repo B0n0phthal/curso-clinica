@@ -17,6 +17,14 @@ Regra de ouro: em CADA jogo novo, mude `TEMA.ls`, `TEMA.app` e `TEMA.cache` (e o
 - `TEMA`: `nome`, `subtitulo`, `mascote`, `app`, `ls`, `cache`, `semanas` (lista `['w1',…]`), `titulo` (título do herói), `sobre` (texto da aba Perfil), `intro` (1ª fala do mascote, aceita HTML).
 - `TEMA.falas` (ROTEIRO): falas do mascote no mapa — `cura`, `meta(dias)`, `revisoes(n)`, `chefeAcordou(regiao, chefe)`, `faltam(resp, dias)`, `novaRegiao(regiao, fase)`, `proxima(regiao)`, `fim`, `fimCurto`, `padrao`, `acertoCritico` (lista de títulos) e `tresEstrelas`. Aceitam HTML.
 - `TEMA.nevoa` (MAPA): título e texto das regiões futuras ("terras em névoa") no fim do mapa.
+- `TEMA.metodo`: título e subtítulo da ficha "Método rápido" (os passos ficam em `METHOD`).
+- `TEMA.termos`: vocabulário do mapa. Ex.: `{ regiao:'Capítulo', fase:'Lançamento', chefe:'Auditor' }`.
+- `TEMA.cores`: cores do app, claro e escuro. Só as chaves informadas mudam (`bg`, `surface`, `ink`, `water` = cor principal, `water-deep`, `gold`, `boss`…). Formato `#RRGGBB`.
+- `TEMA.mapa`: COMO O MAPA É CONSTRUÍDO.
+  - `layout`: `'zigzag'` (trilha em S), `'reta'` (coluna), `'serpente'` (esquerda-direita) ou `'grade'` (2 colunas).
+  - `nos`: formato dos botões de fase: `'circulo'`, `'quadrado'` ou `'folha'`. `trilha:true` liga as fases com linha pontilhada. `iconeFase`: ícone das fases (star, eye, funnel, layers, tag, cycle, cal, gauge, map, user).
+  - `regioes`: cor e cenário de cada região, ex.: `{ r1:{ cor:'#2F6EA5', cena:'ondas' } }`. Cenários prontos em `cenas`: ondas, montanhas, pontos, grade, folhas. Para criar outro, adicione uma função em `cenas` que recebe a cor e devolve um SVG 320×130.
+- Para conferir se sobrou algo do tema antigo: `python3 testes/sobras.py palavra1 palavra2 --sem-conteudo` (mostra arquivo e linha).
 - `REGIONS`: `{ id:'r1', art:'o', name, attr, ic, boss, lesson, phases:PH('f1','f2','f3','f4') }`. `ic` é um ícone da lista `IC` em game.js (eye, funnel, layers, tag, cycle, cal, gauge…). `art` é o desenho do chefe (`'o'` ou `'a'`).
 - `BOSS_NAME`, `BOSS_BODY` (SVG de cada chefe, 120×120) e `TAUNT` (falas `start`, `hit`, `attack`).
 - `METHOD`: a ficha rápida, um passo por região (`t`, `rule`, `fx`).

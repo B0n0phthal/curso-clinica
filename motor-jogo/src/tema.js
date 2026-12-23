@@ -31,7 +31,32 @@ const TEMA = {
     padrao:'Cada fase leva uns 3 minutos. Errar nas fases não custa nada: é treino.'
   },
   /* MAPA — regiões futuras mostradas em "névoa" no fim do mapa */
-  nevoa:{ titulo:'Terras em névoa', texto:'10 regiões em construção: marketing, sociedade, impostos, convênios, pessoas, processos, estratégia, experiência do paciente, jurídico e negociação.' }
+  nevoa:{ titulo:'Terras em névoa', texto:'10 regiões em construção: marketing, sociedade, impostos, convênios, pessoas, processos, estratégia, experiência do paciente, jurídico e negociação.' },
+  /* MÉTODO RÁPIDO — título e subtítulo da ficha de bolso (os passos ficam em METHOD) */
+  metodo:{ titulo:'Método rápido do gestor', sub:'Ficha de bolso: um passo por região. Cada passo abre quando você vence o chefe dela.' },
+  /* TERMOS — vocabulário do mapa (ex.: Região→Capítulo, Fase→Lançamento, Chefe→Auditor) */
+  termos:{ regiao:'Região', fase:'Fase', chefe:'Chefe' },
+  /* CORES — troque as cores do app (claro e escuro). Chaves: bg, bg-2, surface, surface-2, ink, muted, line,
+     water, on-water, water-soft, water-deep (cor principal), amber, amber-soft, gold, gold-deep, ok, bad, boss, boss-soft, link.
+     Só as chaves informadas mudam; formato #RRGGBB. Vazio = cores do Gestor. */
+  cores:{ claro:{}, escuro:{} },
+  /* MAPA — como o mapa é construído.
+     layout: 'zigzag' (trilha em S), 'reta' (coluna), 'serpente' (esquerda-direita) ou 'grade' (2 colunas)
+     nos: 'circulo', 'quadrado' ou 'folha'; trilha: true liga as fases com uma linha pontilhada
+     iconeFase: ícone das fases ainda não feitas (star, eye, funnel, layers, tag, cycle, cal, gauge, map, user…)
+     regioes: cor (#RRGGBB) e cenário (nome em cenas) de cada região; sem entrada = região neutra
+     cenas: desenhos decorativos do topo de cada região (funções que recebem a cor e devolvem SVG 320×130) */
+  mapa:{
+    layout:'zigzag', nos:'circulo', trilha:false, iconeFase:'star',
+    regioes:{},   // ex.: { r1:{ cor:'#2F6EA5', cena:'ondas' }, r2:{ cor:'#8A5A2B', cena:'montanhas' } }
+    cenas:{
+      ondas:c => '<svg viewBox="0 0 320 130" preserveAspectRatio="none"><path d="M0 90 Q40 70 80 90 T160 90 T240 90 T320 90 V130 H0Z" fill="' + c + '"/><path d="M0 70 Q40 50 80 70 T160 70 T240 70 T320 70" fill="none" stroke="' + c + '" stroke-width="4"/></svg>',
+      montanhas:c => '<svg viewBox="0 0 320 130" preserveAspectRatio="none"><path d="M0 130 L50 60 L90 100 L150 30 L210 105 L260 55 L320 120 V130Z" fill="' + c + '"/></svg>',
+      pontos:c => '<svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">' + Array.from({ length:40 }, (_, n) => '<circle cx="' + (12 + (n % 10) * 32) + '" cy="' + (18 + Math.floor(n / 10) * 30) + '" r="' + (3 + (n * 7) % 4) + '" fill="' + c + '"/>').join('') + '</svg>',
+      grade:c => '<svg viewBox="0 0 320 130" preserveAspectRatio="none">' + Array.from({ length:9 }, (_, n) => '<path d="M' + (n * 40) + ' 0V130" stroke="' + c + '" stroke-width="2"/>').join('') + Array.from({ length:4 }, (_, n) => '<path d="M0 ' + (n * 36) + 'H320" stroke="' + c + '" stroke-width="2"/>').join('') + '</svg>',
+      folhas:c => '<svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">' + Array.from({ length:9 }, (_, n) => '<path d="M' + (20 + n * 36) + ' ' + (110 - (n % 3) * 30) + ' q14 -30 0 -52 q-14 22 0 52z" fill="' + c + '"/>').join('') + '</svg>'
+    }
+  }
 };
 
 /* trocas de texto (valem para perguntas fixas e geradas, em todas as semanas): referências a coisas que o jogador não vê aqui */
