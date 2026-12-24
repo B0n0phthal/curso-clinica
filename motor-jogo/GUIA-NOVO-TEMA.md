@@ -64,3 +64,8 @@ Para publicar: copie o conteúdo de `dist/` para a pasta do site (ex.: GitHub Pa
 - **Cenas animadas prontas:** vale, pantano, torre, mercado, fortaleza, abismo, observatorio. Use o nome em `TEMA.mapa.regioes.rN.cena`. Elas têm desenhos do tema Gestor (ex.: etiquetas "R$" no mercado).
 - **Mascote:** para piscar, mexer orelhas e chorar, `lino()` precisa das classes `m-<humor>`, `ear-l`, `ear-r`, `olhos`, `brilho`, `lagrima`, e terminar com `roupaSvg()`. As peças do guarda-roupa são posicionadas para o rosto do lince (viewBox 120×120).
 - **Quando rodar o macaco (`testes/testG.py`):** só texto, cor ou ícone: não. Mapa ou layout: curta (1 semente, 400 passos). Regra, salvamento ou offline: completa (3 sementes × 700).
+
+## Níveis médio e difícil
+- `src/nivel_dados.js` é **conteúdo do tema**: troque junto com o `treino.js` (quadros "Avançado" por região, banco dos minijogos e duelos).
+- `src/nivel.js` e `src/nivel.css` são do motor e não mudam com o tema (seletor de nível, lições avançadas, revisão por dificuldade).
+- Teste: `python3 testes/testJ.py http://localhost:PORTA/index.html` (cita textos do tema "Gestor"; ajuste ao trocar).

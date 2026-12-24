@@ -58,6 +58,7 @@ with sync_playwright() as pw:
                 elif a < 0.97: pg.evaluate("openLesson('r%d',%d,'%s')" % (rnd.randint(1, 3), rnd.randint(1, 4), rnd.choice(['mapa', 'licoes', 'auto'])))
                 else: pg.evaluate("window.scrollTo(0, Math.random()*document.body.scrollHeight)")
             except Exception as e:
+                if 'not attached to the DOM' in str(e): continue   # a tela redesenhou entre escolher e clicar
                 msg = str(e)
                 if 'Timeout' not in msg and 'detached' not in msg and 'closed' not in msg and 'Execution context' not in msg and 'navigat' not in msg.lower(): fails.append('%s passo %d ação: %s' % (tag, i, msg[:100]))
             pg.wait_for_timeout(15)

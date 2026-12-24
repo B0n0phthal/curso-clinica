@@ -9,8 +9,8 @@ tema = R('tema.js')
 get = lambda k: re.search(k + r":\s*'([^']*)'", tema).group(1)
 nome, sub, cache = get('nome'), get('subtitulo'), get('cache')
 mods = sorted(glob.glob(os.path.join(S, 'course_w*.js')), key=lambda p: int(re.search(r'course_w(\d+)', p).group(1)))
-files = ['course_utils.js'] + [os.path.basename(m) for m in mods] + ['course_optfix.js', 'course_num.js', 'lessons.js', 'tema.js', 'treino.js', 'extra_state.js', 'game.js', 'calc.js', 'page.js', 'fx.js', 'extra.js']
-css = R('game.css') + '\n' + R('course_fig.css') + '\n.ill{margin:6px 0 4px;background:var(--surface-2);border-radius:14px;padding:10px 8px 8px}\n.ill svg{width:100%;height:auto;display:block;overflow:visible}\n' + R('calc.css') + '\n' + R('fx.css') + '\n' + R('extra.css')
+files = ['course_utils.js'] + [os.path.basename(m) for m in mods] + ['course_optfix.js', 'course_num.js', 'lessons.js', 'tema.js', 'treino.js', 'extra_state.js', 'game.js', 'calc.js', 'page.js', 'fx.js', 'extra.js', 'nivel_dados.js', 'nivel.js']
+css = R('game.css') + '\n' + R('course_fig.css') + '\n.ill{margin:6px 0 4px;background:var(--surface-2);border-radius:14px;padding:10px 8px 8px}\n.ill svg{width:100%;height:auto;display:block;overflow:visible}\n' + R('calc.css') + '\n' + R('fx.css') + '\n' + R('extra.css') + '\n' + R('nivel.css')
 js = '\n'.join(R(f) for f in files) + "\ngo('mapa');"
 html = ('<!DOCTYPE html>\n<!-- jogo-curso-app -->\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>' + nome + ': ' + sub + '</title>\n'

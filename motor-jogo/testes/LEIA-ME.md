@@ -5,3 +5,4 @@ Servir o jogo em http://localhost:8775/jogo/index.html (ou defina JOGO_URL e JOG
 - Alguns testes citam textos e ids do tema "Gestor" (ex.: regiões r1..r7); ao trocar de tema, ajuste esses pontos ou use só testF e testG.
 
 - `testI.py`: novidades (minijogos, guarda-roupa, missão, cenas, chefes).
+- `testJ.py`: níveis médio e difícil (uso: python3 testJ.py URL).

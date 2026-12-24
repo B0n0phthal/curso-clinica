@@ -1,0 +1,10 @@
+/* níveis */
+.nvsel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.nvsel button{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;cursor:pointer}
+.nvsel button[aria-pressed="true"]{border-color:var(--water);background:var(--water-soft)}
+.avreg{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.avreg span{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.avtxt{font-size:19px;line-height:2.1;margin:12px 0}
+.nvgap{min-width:64px;min-height:36px;padding:2px 10px;border-radius:10px;border:2px dashed var(--water);background:var(--water-soft);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.nvgap[aria-expanded="true"]{border-style:solid;background:var(--surface)}
+.avconta{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-weight:700}

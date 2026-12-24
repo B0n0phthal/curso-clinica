@@ -18,8 +18,8 @@ REGRAS DE TRABALHO
 - Uma parte por vez, parando para eu validar. No fim de cada parte, diga o que foi testado e o que NÃO foi testado (ex.: aparelho real).
 - Nunca altere nada já validado sem me avisar.
 
-O QUE É TROCÁVEL (src/tema.js e src/treino.js, além do conteúdo; não mexa no motor)
-src/treino.js: troque TODOS os bancos dos minijogos, os duelos e o guarda-roupa pelo tema novo.
+O QUE É TROCÁVEL (src/tema.js e src/treino.js e nivel_dados.js, além do conteúdo; não mexa no motor)
+src/treino.js e nivel_dados.js: troque TODOS os bancos dos minijogos, os duelos e o guarda-roupa pelo tema novo.
 Personagem e herói (lino(), avatar(), TEMA.mascote, TEMA.titulo), roteiro (TEMA.intro, TEMA.falas, TAUNT), mapa (REGIONS, TEMA.mapa: layout, formato dos nós, trilha, cor e cenário de cada região, TEMA.nevoa), cores (TEMA.cores, claro e escuro), vocabulário (TEMA.termos), chefes (BOSS_NAME, BOSS_BODY) e a ficha rápida (METHOD, TEMA.metodo). Conteúdo: course_wN.js (perguntas) e lessons.js (lições). Ícones: icones/.
 Não reaproveite mascote, história, mapa nem cores do exemplo (Gestor/Lino).
 
@@ -28,7 +28,7 @@ REGRAS DE JOGO QUE NÃO MUDAM
 
 PROCESSO
 1) Proposta (sem código): personagem e herói; roteiro (prólogo, abertura de cada região, falas dos chefes, meta cumprida, revisão vencida, final); mapa (regiões em ordem, layout, formato dos nós, cor e cenário de cada região, terras em névoa); paleta de cores (claro e escuro, com bom contraste); vocabulário; chefes; UMA fase de exemplo com 3 quadros de lição. Espere meu ok.
-2) Construção, uma região por vez: tema.js, treino.js, course_wN.js, lessons.js, ícones. Em cada jogo novo mude TEMA.ls, TEMA.app, TEMA.cache e PFX do sw.js. Gere com python3 build.py <versão>.
+2) Construção, uma região por vez: tema.js, treino.js e nivel_dados.js, course_wN.js, lessons.js, ícones. Em cada jogo novo mude TEMA.ls, TEMA.app, TEMA.cache e PFX do sw.js. Gere com python3 build.py <versão>.
 3) Conferência a cada região: python3 testes/sobras.py <palavras do tema antigo> --sem-conteudo (não pode sobrar nada), integridade das perguntas, contas por amostragem, dica sem vazamento, percurso das fases, macaco (testes/testG.py), offline, zero erro de JavaScript, sem rolagem lateral. Pare e me mostre o resultado.
 ```
 

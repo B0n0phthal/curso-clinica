@@ -2,7 +2,7 @@
    Estratégia: o app abre sempre do que está guardado no aparelho (cache primeiro),
    sem esperar a rede. Versões novas chegam quando este arquivo muda: o navegador
    baixa tudo em segundo plano e o app avisa "Versão nova pronta". */
-const VERSION = 'rva1-2026-12-24';
+const VERSION = 'nva1-2026-12-24';
 const CACHE = 'gestor-parteA-' + VERSION;
 const CORE = ['./index.html', './manifest.webmanifest', './icon-lino-180.png', './icon-lino-512.png'];
 const MARK = 'jogo-gestor-app';
