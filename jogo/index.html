@@ -3652,7 +3652,7 @@ function grade(q, res, idk){
   const sod = startOfDay(), now = Date.now(), it = st.items[q.id] || (st.items[q.id] = { b:0, due:0, r:0, w:0, last:0 });
   const fresh = it.b > 0 && it.due > now;   // já estava em dia: repetir não rende tanto
   it.last = now;
-  if (res === 'crit'){ it.r++; it.b = Math.min(5, it.b + 1); it.due = sod + WAIT[it.b] * DAY; }
+  if (res === 'crit'){ it.r++; if (!fresh){ it.b = Math.min(5, it.b + 1); it.due = sod + WAIT[it.b] * DAY; } }   // só sobe de caixa se for nova ou já vencida
   else if (res === 'hint'){ it.r++; it.b = Math.max(1, it.b); it.due = sod + DAY; }
   else { it.w++; it.b = 0; it.due = sod + DAY; }
   let g = XP[res];
